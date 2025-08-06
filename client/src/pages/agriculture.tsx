@@ -241,26 +241,31 @@ export default function Agriculture() {
       </div>
 
       <Tabs defaultValue="activities" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="activities" className="flex items-center gap-2">
-            <Sprout className="h-4 w-4" />
-            Atividades
+        <TabsList className="grid w-full grid-cols-5 mb-4">
+          <TabsTrigger value="activities" className="text-xs sm:text-sm">
+            <Sprout className="h-4 w-4 mr-1" />
+            <span className="hidden sm:inline">Atividades</span>
+            <span className="sm:hidden">Ativ.</span>
           </TabsTrigger>
-          <TabsTrigger value="crop-types" className="flex items-center gap-2">
-            <Wheat className="h-4 w-4" />
-            Tipos de Cultura
+          <TabsTrigger value="crop-types" className="text-xs sm:text-sm">
+            <Wheat className="h-4 w-4 mr-1" />
+            <span className="hidden sm:inline">Tipos</span>
+            <span className="sm:hidden">Tipos</span>
           </TabsTrigger>
-          <TabsTrigger value="varieties" className="flex items-center gap-2">
-            <TreePine className="h-4 w-4" />
-            Variedades
+          <TabsTrigger value="varieties" className="text-xs sm:text-sm">
+            <TreePine className="h-4 w-4 mr-1" />
+            <span className="hidden sm:inline">Variedades</span>
+            <span className="sm:hidden">Var.</span>
           </TabsTrigger>
-          <TabsTrigger value="harvests" className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            Safras
+          <TabsTrigger value="harvests" className="text-xs sm:text-sm">
+            <Calendar className="h-4 w-4 mr-1" />
+            <span className="hidden sm:inline">Safras</span>
+            <span className="sm:hidden">Safras</span>
           </TabsTrigger>
-          <TabsTrigger value="field-plots" className="flex items-center gap-2">
-            <MapPin className="h-4 w-4" />
-            Talhões
+          <TabsTrigger value="field-plots" className="text-xs sm:text-sm">
+            <MapPin className="h-4 w-4 mr-1" />
+            <span className="hidden sm:inline">Talhões</span>
+            <span className="sm:hidden">Tal.</span>
           </TabsTrigger>
         </TabsList>
 
