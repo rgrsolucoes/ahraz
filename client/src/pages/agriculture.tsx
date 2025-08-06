@@ -267,7 +267,7 @@ export default function Agriculture() {
 
           {/* Activities Tab */}
           <TabsContent value="activities" className="p-6">
-          <Card>
+            <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Atividades Agrícolas</CardTitle>
@@ -343,12 +343,12 @@ export default function Agriculture() {
                 </Table>
               )}
             </CardContent>
-          </Card>
+            </Card>
           </TabsContent>
 
           {/* Crop Types Tab */}
           <TabsContent value="crop-types" className="p-6">
-          <Card>
+            <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Tipos de Cultura</CardTitle>
@@ -412,12 +412,12 @@ export default function Agriculture() {
                 </Table>
               )}
             </CardContent>
-          </Card>
+            </Card>
           </TabsContent>
 
           {/* Crop Varieties Tab */}
           <TabsContent value="varieties" className="p-6">
-          <Card>
+            <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Variedades de Cultura</CardTitle>
@@ -483,12 +483,12 @@ export default function Agriculture() {
                 </Table>
               )}
             </CardContent>
-          </Card>
+            </Card>
           </TabsContent>
 
           {/* Harvests Tab */}
           <TabsContent value="harvests" className="p-6">
-          <Card>
+            <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Safras</CardTitle>
@@ -560,12 +560,12 @@ export default function Agriculture() {
                 </Table>
               )}
             </CardContent>
-          </Card>
+            </Card>
           </TabsContent>
 
           {/* Field Plots Tab */}
           <TabsContent value="field-plots" className="p-6">
-          <Card>
+            <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Talhões</CardTitle>
@@ -633,7 +633,7 @@ export default function Agriculture() {
                 </Table>
               )}
             </CardContent>
-          </Card>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
