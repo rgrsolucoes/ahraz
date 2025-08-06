@@ -177,7 +177,11 @@ export function FieldPlotForm({ open, onClose, fieldPlot }: FieldPlotFormProps) 
                   <FormItem>
                     <FormLabel>Tipo de Solo</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: Argiloso, Arenoso..." {...field} />
+                      <Input 
+                      placeholder="Ex: Argiloso, Arenoso..." 
+                      {...field} 
+                      value={field.value || ""} 
+                    />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -196,6 +200,7 @@ export function FieldPlotForm({ open, onClose, fieldPlot }: FieldPlotFormProps) 
                       placeholder="Observações sobre o talhão..."
                       rows={3}
                       {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />

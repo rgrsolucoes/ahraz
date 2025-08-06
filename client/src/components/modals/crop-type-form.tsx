@@ -117,6 +117,7 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
                       placeholder="Descrição opcional do tipo de cultura..."
                       rows={3}
                       {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />

@@ -197,6 +197,7 @@ export function HarvestForm({ open, onClose, harvest }: HarvestFormProps) {
                       placeholder="Observações sobre a safra..."
                       rows={3}
                       {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />

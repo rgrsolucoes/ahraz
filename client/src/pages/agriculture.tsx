@@ -38,7 +38,7 @@ export default function Agriculture() {
     queryKey: ["/api/agriculture"],
   });
 
-  const { data: properties = [] } = useQuery({
+  const { data: properties = [] } = useQuery<any[]>({
     queryKey: ["/api/properties"],
   });
 
@@ -173,9 +173,11 @@ export default function Agriculture() {
     }
   };
 
-  const handleModalClose = () => {
-    setIsModalOpen(false);
-    setEditingActivity(null);
+  const handleModalClose = (open: boolean) => {
+    if (!open) {
+      setIsModalOpen(false);
+      setEditingActivity(null);
+    }
   };
 
   const handleEditCropType = (cropType: CropType) => {
@@ -222,8 +224,9 @@ export default function Agriculture() {
     }
   };
 
-  const formatDateBR = (date: string) => {
-    return formatDate(new Date(date), "dd/MM/yyyy", { locale: ptBR });
+  const formatDateBR = (date: string | Date) => {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return formatDate(dateObj, "dd/MM/yyyy", { locale: ptBR });
   };
 
   return (
@@ -636,8 +639,9 @@ export default function Agriculture() {
       {/* Modals */}
       <AgricultureFormModal
         open={isModalOpen}
-        onClose={handleModalClose}
+        onOpenChange={handleModalClose}
         activity={editingActivity}
+        properties={properties}
       />
 
       <CropTypeForm

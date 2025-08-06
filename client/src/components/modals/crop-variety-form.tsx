@@ -53,7 +53,7 @@ export function CropVarietyForm({ open, onClose, cropVariety }: CropVarietyFormP
         name: cropVariety.name,
         description: cropVariety.description || "",
         cropTypeId: cropVariety.cropTypeId,
-        cycleTime: cropVariety.cycleTime,
+        cycleTime: cropVariety.cycleTime || undefined,
       });
     } else {
       form.reset({
@@ -177,6 +177,7 @@ export function CropVarietyForm({ open, onClose, cropVariety }: CropVarietyFormP
                       placeholder="Características da variedade..."
                       rows={3}
                       {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />
