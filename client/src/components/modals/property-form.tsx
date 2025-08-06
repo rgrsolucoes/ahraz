@@ -1,0 +1,224 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Property } from "@shared/schema";
+
+const propertySchema = z.object({
+  name: z.string().min(1, "Nome é obrigatório"),
+  type: z.enum(["fazenda", "sitio", "chacara"], {
+    required_error: "Tipo é obrigatório",
+  }),
+  size: z.string().min(1, "Tamanho é obrigatório").transform((val) => parseFloat(val)),
+  latitude: z.string().optional().transform((val) => val ? parseFloat(val) : undefined),
+  longitude: z.string().optional().transform((val) => val ? parseFloat(val) : undefined),
+});
+
+type PropertyFormValues = z.infer<typeof propertySchema>;
+
+interface PropertyFormModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  property?: Property | null;
+}
+
+export default function PropertyFormModal({
+  open,
+  onOpenChange,
+  property,
+}: PropertyFormModalProps) {
+  const { toast } = useToast();
+
+  const form = useForm<PropertyFormValues>({
+    resolver: zodResolver(propertySchema),
+    defaultValues: {
+      name: property?.name || "",
+      type: property?.type as "fazenda" | "sitio" | "chacara" || "fazenda",
+      size: property?.size?.toString() || "",
+      latitude: property?.latitude?.toString() || "",
+      longitude: property?.longitude?.toString() || "",
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: any) => {
+      await apiRequest("POST", "/api/properties", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({
+        title: "Sucesso",
+        description: "Propriedade criada com sucesso",
+      });
+      onOpenChange(false);
+      form.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Falha ao criar propriedade",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: any) => {
+      await apiRequest("PUT", `/api/properties/${property?.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({
+        title: "Sucesso",
+        description: "Propriedade atualizada com sucesso",
+      });
+      onOpenChange(false);
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar propriedade",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: PropertyFormValues) => {
+    if (property) {
+      updateMutation.mutate(data);
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {property ? "Editar Propriedade" : "Nova Propriedade"}
+          </DialogTitle>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nome da propriedade" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tipo</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o tipo" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="fazenda">Fazenda</SelectItem>
+                      <SelectItem value="sitio">Sítio</SelectItem>
+                      <SelectItem value="chacara">Chácara</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="size"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tamanho (hectares)</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.01" placeholder="25.5" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="latitude"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Latitude (opcional)</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="any" placeholder="-23.5505" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="longitude"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Longitude (opcional)</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="any" placeholder="-46.6333" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="flex gap-4 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => onOpenChange(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                className="flex-1 bg-green-600 hover:bg-green-700"
+                disabled={isSubmitting}
+              >
+                {isSubmitting
+                  ? property
+                    ? "Atualizando..."
+                    : "Criando..."
+                  : property
+                  ? "Atualizar"
+                  : "Criar"
+                }
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
