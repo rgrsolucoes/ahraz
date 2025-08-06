@@ -17,8 +17,9 @@ const propertySchema = z.object({
     required_error: "Tipo é obrigatório",
   }),
   size: z.union([z.string(), z.number()]).transform((val) => {
-    if (typeof val === 'string') return parseFloat(val);
-    return val;
+    if (typeof val === 'string' && val) return parseFloat(val);
+    if (typeof val === 'number') return val;
+    return 0; // Default to 0 instead of undefined
   }),
   latitude: z.union([z.string(), z.number()]).optional().transform((val) => {
     if (typeof val === 'string' && val) return parseFloat(val);
@@ -52,15 +53,20 @@ export default function PropertyFormModal({
     defaultValues: {
       name: property?.name || "",
       type: property?.type as "fazenda" | "sitio" | "chacara" || "fazenda",
-      size: property?.size?.toString() || "",
-      latitude: property?.latitude?.toString() || "",
-      longitude: property?.longitude?.toString() || "",
+      size: property?.size ? parseFloat(property.size) : undefined,
+      latitude: property?.latitude ? parseFloat(property.latitude) : undefined,
+      longitude: property?.longitude ? parseFloat(property.longitude) : undefined,
     },
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/properties", data);
+    mutationFn: async (data: PropertyFormValues) => {
+      // Ensure size is never null or undefined for creation
+      const createData = {
+        ...data,
+        size: data.size || 0, // Default to 0 if no size provided
+      };
+      await apiRequest("POST", "/api/properties", createData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
@@ -81,8 +87,13 @@ export default function PropertyFormModal({
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/properties/${property?.id}`, data);
+    mutationFn: async (data: PropertyFormValues) => {
+      // Ensure size is never null or undefined for updates
+      const updateData = {
+        ...data,
+        size: data.size || 0, // Default to 0 if no size provided
+      };
+      await apiRequest("PUT", `/api/properties/${property?.id}`, updateData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });

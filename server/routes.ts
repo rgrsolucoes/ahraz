@@ -189,13 +189,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/properties/:id', authenticateToken, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const updates = req.body;
       
-      const property = await storage.updateProperty(id, req.user.companyId, updates);
+      // Validate the update data with the same schema used for creation
+      const updateData = insertPropertySchema.omit({ companyId: true }).parse(req.body);
+      
+      const property = await storage.updateProperty(id, req.user.companyId, updateData);
       res.json(property);
     } catch (error) {
       console.error('Update property error:', error);
-      res.status(400).json({ message: 'Failed to update property' });
+      if (error.name === 'ZodError') {
+        res.status(400).json({ message: 'Invalid property data', errors: error.errors });
+      } else {
+        res.status(400).json({ message: 'Failed to update property' });
+      }
     }
   });
 

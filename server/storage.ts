@@ -160,8 +160,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateProperty(id: string, companyId: string, updates: Partial<InsertProperty>): Promise<Property> {
+    // Filter out undefined values to prevent null constraint violations
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([_, value]) => value !== undefined)
+    );
+    
     const [property] = await db.update(properties)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...cleanUpdates, updatedAt: new Date() })
       .where(and(eq(properties.id, id), eq(properties.companyId, companyId)))
       .returning();
     return property;
