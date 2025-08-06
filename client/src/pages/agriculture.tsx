@@ -273,7 +273,12 @@ export default function Agriculture() {
                 <CardTitle>Atividades Agrícolas</CardTitle>
                 <Button
                   onClick={() => setIsModalOpen(true)}
-                  className="bg-agro-green-600 hover:bg-agro-green-700 text-white"
+                  style={{ 
+                    backgroundColor: '#228B22', 
+                    color: 'white',
+                    border: 'none'
+                  }}
+                  className="hover:opacity-90 font-medium px-4 py-2 rounded-md"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Nova Atividade
@@ -354,7 +359,12 @@ export default function Agriculture() {
                 <CardTitle>Tipos de Cultura</CardTitle>
                 <Button
                   onClick={() => setCropTypeModalOpen(true)}
-                  className="bg-agro-green-600 hover:bg-agro-green-700 text-white"
+                  style={{ 
+                    backgroundColor: '#228B22', 
+                    color: 'white',
+                    border: 'none'
+                  }}
+                  className="hover:opacity-90 font-medium px-4 py-2 rounded-md"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Novo Tipo
@@ -423,7 +433,12 @@ export default function Agriculture() {
                 <CardTitle>Variedades de Cultura</CardTitle>
                 <Button
                   onClick={() => setCropVarietyModalOpen(true)}
-                  className="bg-agro-green-600 hover:bg-agro-green-700 text-white"
+                  style={{ 
+                    backgroundColor: '#228B22', 
+                    color: 'white',
+                    border: 'none'
+                  }}
+                  className="hover:opacity-90 font-medium px-4 py-2 rounded-md"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Nova Variedade
@@ -494,7 +509,12 @@ export default function Agriculture() {
                 <CardTitle>Safras</CardTitle>
                 <Button
                   onClick={() => setHarvestModalOpen(true)}
-                  className="bg-agro-green-600 hover:bg-agro-green-700 text-white"
+                  style={{ 
+                    backgroundColor: '#228B22', 
+                    color: 'white',
+                    border: 'none'
+                  }}
+                  className="hover:opacity-90 font-medium px-4 py-2 rounded-md"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Nova Safra
@@ -571,7 +591,12 @@ export default function Agriculture() {
                 <CardTitle>Talhões</CardTitle>
                 <Button
                   onClick={() => setFieldPlotModalOpen(true)}
-                  className="bg-agro-green-600 hover:bg-agro-green-700 text-white"
+                  style={{ 
+                    backgroundColor: '#228B22', 
+                    color: 'white',
+                    border: 'none'
+                  }}
+                  className="hover:opacity-90 font-medium px-4 py-2 rounded-md"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Novo Talhão
