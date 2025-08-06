@@ -240,37 +240,33 @@ export default function Agriculture() {
         </div>
       </div>
 
-      <Tabs defaultValue="activities" className="w-full">
-        <TabsList className="grid w-full grid-cols-5 mb-4">
-          <TabsTrigger value="activities" className="text-xs sm:text-sm">
-            <Sprout className="h-4 w-4 mr-1" />
-            <span className="hidden sm:inline">Atividades</span>
-            <span className="sm:hidden">Ativ.</span>
-          </TabsTrigger>
-          <TabsTrigger value="crop-types" className="text-xs sm:text-sm">
-            <Wheat className="h-4 w-4 mr-1" />
-            <span className="hidden sm:inline">Tipos</span>
-            <span className="sm:hidden">Tipos</span>
-          </TabsTrigger>
-          <TabsTrigger value="varieties" className="text-xs sm:text-sm">
-            <TreePine className="h-4 w-4 mr-1" />
-            <span className="hidden sm:inline">Variedades</span>
-            <span className="sm:hidden">Var.</span>
-          </TabsTrigger>
-          <TabsTrigger value="harvests" className="text-xs sm:text-sm">
-            <Calendar className="h-4 w-4 mr-1" />
-            <span className="hidden sm:inline">Safras</span>
-            <span className="sm:hidden">Safras</span>
-          </TabsTrigger>
-          <TabsTrigger value="field-plots" className="text-xs sm:text-sm">
-            <MapPin className="h-4 w-4 mr-1" />
-            <span className="hidden sm:inline">Talhões</span>
-            <span className="sm:hidden">Tal.</span>
-          </TabsTrigger>
-        </TabsList>
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <Tabs defaultValue="activities" className="w-full">
+          <TabsList className="grid w-full grid-cols-5 h-auto p-2 bg-gray-50 dark:bg-gray-800">
+            <TabsTrigger value="activities" className="flex flex-col items-center gap-1 py-3 px-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700">
+              <Sprout className="h-5 w-5" />
+              <span className="text-xs font-medium">Atividades</span>
+            </TabsTrigger>
+            <TabsTrigger value="crop-types" className="flex flex-col items-center gap-1 py-3 px-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700">
+              <Wheat className="h-5 w-5" />
+              <span className="text-xs font-medium">Tipos</span>
+            </TabsTrigger>
+            <TabsTrigger value="varieties" className="flex flex-col items-center gap-1 py-3 px-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700">
+              <TreePine className="h-5 w-5" />
+              <span className="text-xs font-medium">Variedades</span>
+            </TabsTrigger>
+            <TabsTrigger value="harvests" className="flex flex-col items-center gap-1 py-3 px-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700">
+              <Calendar className="h-5 w-5" />
+              <span className="text-xs font-medium">Safras</span>
+            </TabsTrigger>
+            <TabsTrigger value="field-plots" className="flex flex-col items-center gap-1 py-3 px-2 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700">
+              <MapPin className="h-5 w-5" />
+              <span className="text-xs font-medium">Talhões</span>
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Activities Tab */}
-        <TabsContent value="activities" className="mt-6">
+          {/* Activities Tab */}
+          <TabsContent value="activities" className="p-6">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -348,10 +344,10 @@ export default function Agriculture() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Crop Types Tab */}
-        <TabsContent value="crop-types" className="mt-6">
+          {/* Crop Types Tab */}
+          <TabsContent value="crop-types" className="p-6">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -417,10 +413,10 @@ export default function Agriculture() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Crop Varieties Tab */}
-        <TabsContent value="varieties" className="mt-6">
+          {/* Crop Varieties Tab */}
+          <TabsContent value="varieties" className="p-6">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -488,10 +484,10 @@ export default function Agriculture() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Harvests Tab */}
-        <TabsContent value="harvests" className="mt-6">
+          {/* Harvests Tab */}
+          <TabsContent value="harvests" className="p-6">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -565,10 +561,10 @@ export default function Agriculture() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Field Plots Tab */}
-        <TabsContent value="field-plots" className="mt-6">
+          {/* Field Plots Tab */}
+          <TabsContent value="field-plots" className="p-6">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -638,8 +634,9 @@ export default function Agriculture() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+          </TabsContent>
+        </Tabs>
+      </div>
 
       {/* Modals */}
       <AgricultureFormModal
