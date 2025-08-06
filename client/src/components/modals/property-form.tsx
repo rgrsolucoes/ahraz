@@ -16,9 +16,20 @@ const propertySchema = z.object({
   type: z.enum(["fazenda", "sitio", "chacara"], {
     required_error: "Tipo é obrigatório",
   }),
-  size: z.string().min(1, "Tamanho é obrigatório").transform((val) => parseFloat(val)),
-  latitude: z.string().optional().transform((val) => val ? parseFloat(val) : undefined),
-  longitude: z.string().optional().transform((val) => val ? parseFloat(val) : undefined),
+  size: z.union([z.string(), z.number()]).transform((val) => {
+    if (typeof val === 'string') return parseFloat(val);
+    return val;
+  }),
+  latitude: z.union([z.string(), z.number()]).optional().transform((val) => {
+    if (typeof val === 'string' && val) return parseFloat(val);
+    if (typeof val === 'number') return val;
+    return undefined;
+  }),
+  longitude: z.union([z.string(), z.number()]).optional().transform((val) => {
+    if (typeof val === 'string' && val) return parseFloat(val);
+    if (typeof val === 'number') return val;
+    return undefined;
+  }),
 });
 
 type PropertyFormValues = z.infer<typeof propertySchema>;

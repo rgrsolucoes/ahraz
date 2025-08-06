@@ -28,7 +28,7 @@ interface RecentActivity {
 }
 
 export default function Dashboard() {
-  const { company } = useAuth();
+  const { user } = useAuth();
 
   // Mock data for demonstration - replace with real API calls
   const stats: DashboardStats = {
@@ -100,17 +100,17 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900">Dashboard</h2>
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard</h2>
         <p className="mt-2 text-gray-600">
           Visão geral das atividades da sua propriedade rural
         </p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center">

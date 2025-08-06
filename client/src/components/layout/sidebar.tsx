@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { 
@@ -10,10 +9,8 @@ import {
   ShoppingCart, 
   DollarSign, 
   Package, 
-  Truck,
-  X
+  Truck
 } from "lucide-react";
-import Header from "./header";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home },
@@ -27,31 +24,21 @@ const navigation = [
   { name: "Maquinários", href: "/machinery", icon: Truck },
 ];
 
-export default function Sidebar() {
-  const [location] = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
 
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
+export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
+  const [location] = useLocation();
 
   return (
     <>
-      {/* Mobile Header */}
-      <div className="lg:hidden">
-        <Header onMobileMenuToggle={toggleMobileMenu} />
-      </div>
-
-      {/* Desktop Header */}
-      <div className="hidden lg:block">
-        <Header />
-      </div>
-
       {/* Mobile Sidebar Overlay */}
-      {mobileMenuOpen && (
+      {isOpen && (
         <div 
           className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={onClose}
         />
       )}
 
@@ -59,19 +46,10 @@ export default function Sidebar() {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-gray-200 transform transition-transform duration-200 lg:translate-x-0 lg:static lg:inset-0",
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        <div className="flex flex-col h-full pt-16 lg:pt-0">
-          {/* Mobile close button */}
-          <div className="flex justify-end p-4 lg:hidden">
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+        <div className="flex flex-col h-full overflow-y-auto">{/* Navigation */}
 
           <nav className="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
             {navigation.map((item) => {
@@ -88,7 +66,7 @@ export default function Sidebar() {
                       ? "bg-green-50 text-green-700 border-r-2 border-green-600"
                       : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                   )}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={onClose}
                 >
                   <Icon className="w-5 h-5 mr-3" />
                   {item.name}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -19,24 +20,28 @@ import Sidebar from "@/components/layout/sidebar";
 import NotFound from "@/pages/not-found";
 
 function AuthenticatedApp() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
-      <div className="flex">
-        <Sidebar />
-        <main className="flex-1 lg:ml-0">
-          <Switch>
-            <Route path="/" component={Dashboard} />
-            <Route path="/properties" component={Properties} />
-            <Route path="/agriculture" component={Agriculture} />
-            <Route path="/livestock" component={Livestock} />
-            <Route path="/manufacturing" component={Manufacturing} />
-            <Route path="/commercial" component={Commercial} />
-            <Route path="/financial" component={Financial} />
-            <Route path="/supplies" component={Supplies} />
-            <Route path="/machinery" component={Machinery} />
-            <Route component={NotFound} />
-          </Switch>
+      <Header onMobileMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
+      <div className="flex h-[calc(100vh-4rem)]">
+        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <main className="flex-1 overflow-y-auto lg:ml-0">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <Switch>
+              <Route path="/" component={Dashboard} />
+              <Route path="/properties" component={Properties} />
+              <Route path="/agriculture" component={Agriculture} />
+              <Route path="/livestock" component={Livestock} />
+              <Route path="/manufacturing" component={Manufacturing} />
+              <Route path="/commercial" component={Commercial} />
+              <Route path="/financial" component={Financial} />
+              <Route path="/supplies" component={Supplies} />
+              <Route path="/machinery" component={Machinery} />
+              <Route component={NotFound} />
+            </Switch>
+          </div>
         </main>
       </div>
     </div>

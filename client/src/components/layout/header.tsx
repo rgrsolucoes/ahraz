@@ -10,7 +10,7 @@ interface HeaderProps {
 }
 
 export default function Header({ onMobileMenuToggle }: HeaderProps) {
-  const { user, company } = useAuth();
+  const { user } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -40,8 +40,8 @@ export default function Header({ onMobileMenuToggle }: HeaderProps) {
           <div className="flex items-center space-x-4">
             <div className="hidden sm:block">
               <div className="text-right">
-                <div className="text-sm font-medium text-gray-900">{user?.name}</div>
-                <div className="text-xs text-gray-500">{company?.name}</div>
+                <div className="text-sm font-medium text-gray-900">{user?.email}</div>
+                <div className="text-xs text-gray-500">AgroGestão</div>
               </div>
             </div>
 
