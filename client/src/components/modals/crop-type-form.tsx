@@ -50,14 +50,23 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
   }, [cropType, form]);
 
   const createMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest("/api/crop-types", "POST", data),
-    onSuccess: () => {
+    mutationFn: (data: FormData) => {
+      console.log("Sending crop type data:", data);
+      return apiRequest("/api/crop-types", "POST", data);
+    },
+    onSuccess: (result) => {
+      console.log("Crop type created successfully:", result);
       toast({ title: "Tipo de cultura criado com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ["/api/crop-types"] });
       onClose();
     },
-    onError: () => {
-      toast({ title: "Erro ao criar tipo de cultura", variant: "destructive" });
+    onError: (error) => {
+      console.error("Error creating crop type:", error);
+      toast({ 
+        title: "Erro ao criar tipo de cultura", 
+        description: error.message || "Erro desconhecido",
+        variant: "destructive" 
+      });
     },
   });
 
@@ -74,6 +83,9 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
   });
 
   const handleSubmit = (data: FormData) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form errors:", form.formState.errors);
+    
     if (cropType) {
       updateMutation.mutate(data);
     } else {
