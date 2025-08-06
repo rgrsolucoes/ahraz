@@ -230,7 +230,22 @@ export const propertyRelations = relations(properties, ({ one, many }) => ({
 // Insert schemas
 export const insertCompanySchema = createInsertSchema(companies).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertPropertySchema = createInsertSchema(properties).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertPropertySchema = createInsertSchema(properties).omit({ id: true, createdAt: true, updatedAt: true }).extend({
+  size: z.union([z.string(), z.number()]).transform((val) => {
+    if (typeof val === 'string') return val;
+    return val.toString();
+  }),
+  latitude: z.union([z.string(), z.number(), z.null()]).optional().transform((val) => {
+    if (val === null || val === undefined) return null;
+    if (typeof val === 'string') return val;
+    return val.toString();
+  }),
+  longitude: z.union([z.string(), z.number(), z.null()]).optional().transform((val) => {
+    if (val === null || val === undefined) return null;
+    if (typeof val === 'string') return val;
+    return val.toString();
+  }),
+});
 export const insertAgricultureActivitySchema = createInsertSchema(agricultureActivities).omit({ id: true, createdAt: true });
 export const insertLivestockRecordSchema = createInsertSchema(livestockRecords).omit({ id: true, createdAt: true });
 export const insertManufacturingProductSchema = createInsertSchema(manufacturingProducts).omit({ id: true, createdAt: true });
