@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { Supply } from "@shared/schema";
 
 const supplySchema = z.object({
@@ -49,7 +49,7 @@ export default function SupplyFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/supplies", {
+      const response = await fetch( "/api/supplies", {
         ...data,
         purchaseDate: data.purchaseDate ? new Date(data.purchaseDate).toISOString() : null,
       });
@@ -74,7 +74,7 @@ export default function SupplyFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/supplies/${supply?.id}`, {
+      const response = await fetch( `/api/supplies/${supply?.id}`, {
         ...data,
         purchaseDate: data.purchaseDate ? new Date(data.purchaseDate).toISOString() : null,
       });

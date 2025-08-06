@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { AgricultureActivity, Property } from "@shared/schema";
 
 const activitySchema = z.object({
@@ -58,7 +58,7 @@ export default function ActivityFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/agriculture", {
+      const response = await fetch( "/api/agriculture", {
         ...data,
         date: new Date(data.date).toISOString(),
       });
@@ -83,7 +83,7 @@ export default function ActivityFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/agriculture/${activity?.id}`, {
+      const response = await fetch( `/api/agriculture/${activity?.id}`, {
         ...data,
         date: new Date(data.date).toISOString(),
       });

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Sprout, Wheat, TreePine, Calendar, MapPin } from "lucide-react";
 import AgricultureFormModal from "@/components/modals/agriculture-form";
 import { CropTypeForm } from "@/components/modals/crop-type-form";

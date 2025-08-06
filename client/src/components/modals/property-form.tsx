@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { Property } from "@shared/schema";
 
 const propertySchema = z.object({
@@ -88,7 +88,7 @@ export default function PropertyFormModal({
         ...data,
         size: data.size || 0, // Default to 0 if no size provided
       };
-      await apiRequest("POST", "/api/properties", createData);
+      const response = await fetch( "/api/properties", createData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
@@ -115,7 +115,7 @@ export default function PropertyFormModal({
         ...data,
         size: data.size || 0, // Default to 0 if no size provided
       };
-      await apiRequest("PUT", `/api/properties/${property?.id}`, updateData);
+      const response = await fetch( `/api/properties/${property?.id}`, updateData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });

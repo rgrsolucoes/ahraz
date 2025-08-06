@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import PropertyFormModal from "@/components/modals/property-form";
 import type { Property } from "@shared/schema";

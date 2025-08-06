@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { Machinery } from "@shared/schema";
 
 const machinerySchema = z.object({
@@ -49,7 +49,7 @@ export default function MachineryFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/machinery", {
+      const response = await fetch( "/api/machinery", {
         ...data,
         purchaseDate: data.purchaseDate ? new Date(data.purchaseDate).toISOString() : null,
       });
@@ -74,7 +74,7 @@ export default function MachineryFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/machinery/${machinery?.id}`, {
+      const response = await fetch( `/api/machinery/${machinery?.id}`, {
         ...data,
         purchaseDate: data.purchaseDate ? new Date(data.purchaseDate).toISOString() : null,
       });

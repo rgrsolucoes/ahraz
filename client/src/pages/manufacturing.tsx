@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Factory, Package, DollarSign, TrendingUp } from "lucide-react";
 import ManufacturingFormModal from "@/components/modals/manufacturing-form";
 import type { ManufacturingProduct } from "@shared/schema";

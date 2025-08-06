@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, ShoppingCart, DollarSign, Users, TrendingUp } from "lucide-react";
 import SaleFormModal from "@/components/modals/sale-form";
 import type { Sale } from "@shared/schema";

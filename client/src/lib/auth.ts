@@ -1,4 +1,4 @@
-import { apiRequest } from "./queryClient";
+// Removed apiRequest import - using native fetch instead
 
 export interface LoginCredentials {
   email: string;
@@ -21,7 +21,20 @@ export interface CompanyRegistration {
 }
 
 export async function login(credentials: LoginCredentials) {
-  const response = await apiRequest("POST", "/api/auth/login", credentials);
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(credentials),
+    credentials: "include",
+  });
+  
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`${response.status}: ${errorText}`);
+  }
+  
   const data = await response.json();
   
   if (data.token) {
@@ -32,7 +45,20 @@ export async function login(credentials: LoginCredentials) {
 }
 
 export async function registerCompany(registration: CompanyRegistration) {
-  const response = await apiRequest("POST", "/api/companies", registration);
+  const response = await fetch("/api/companies", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(registration),
+    credentials: "include",
+  });
+  
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`${response.status}: ${errorText}`);
+  }
+  
   const data = await response.json();
   
   if (data.token) {

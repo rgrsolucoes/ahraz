@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Truck, Wrench, DollarSign, Calendar } from "lucide-react";
 import MachineryFormModal from "@/components/modals/machinery-form";
 import MaintenanceFormModal from "@/components/modals/maintenance-form";

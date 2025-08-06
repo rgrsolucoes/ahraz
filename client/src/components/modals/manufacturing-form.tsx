@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { ManufacturingProduct } from "@shared/schema";
 
 const manufacturingSchema = z.object({
@@ -48,7 +48,7 @@ export default function ManufacturingFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/manufacturing", {
+      const response = await fetch( "/api/manufacturing", {
         ...data,
         productionDate: new Date(data.productionDate).toISOString(),
       });
@@ -73,7 +73,7 @@ export default function ManufacturingFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/manufacturing/${product?.id}`, {
+      const response = await fetch( `/api/manufacturing/${product?.id}`, {
         ...data,
         productionDate: new Date(data.productionDate).toISOString(),
       });

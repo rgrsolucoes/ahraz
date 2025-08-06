@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Search, Package, AlertTriangle, ShoppingCart, TrendingDown } from "lucide-react";
 import SupplyFormModal from "@/components/modals/supply-form";
 import type { Supply } from "@shared/schema";

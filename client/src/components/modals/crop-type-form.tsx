@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { insertCropTypeSchema, type CropType } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+
 import { toast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -50,9 +50,31 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
   }, [cropType, form]);
 
   const createMutation = useMutation({
-    mutationFn: (data: FormData) => {
+    mutationFn: async (data: FormData) => {
       console.log("Sending crop type data:", data);
-      return apiRequest("/api/crop-types", "POST", data);
+      
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("/api/crop-types", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: (result) => {
       console.log("Crop type created successfully:", result);
@@ -71,14 +93,42 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest(`/api/crop-types/${cropType?.id}`, "PUT", data),
+    mutationFn: async (data: FormData) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/crop-types/${cropType?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       toast({ title: "Tipo de cultura atualizado com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ["/api/crop-types"] });
       onClose();
     },
-    onError: () => {
-      toast({ title: "Erro ao atualizar tipo de cultura", variant: "destructive" });
+    onError: (error) => {
+      console.error("Error updating crop type:", error);
+      toast({ 
+        title: "Erro ao atualizar tipo de cultura", 
+        description: error.message || "Erro desconhecido",
+        variant: "destructive" 
+      });
     },
   });
 

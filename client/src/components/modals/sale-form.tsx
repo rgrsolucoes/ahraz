@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { Sale, ManufacturingProduct } from "@shared/schema";
 
 const saleSchema = z.object({
@@ -57,7 +57,7 @@ export default function SaleFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/sales", {
+      const response = await fetch( "/api/sales", {
         ...data,
         date: new Date(data.date).toISOString(),
       });
@@ -82,7 +82,7 @@ export default function SaleFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/sales/${sale?.id}`, {
+      const response = await fetch( `/api/sales/${sale?.id}`, {
         ...data,
         date: new Date(data.date).toISOString(),
       });

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { MachineryMaintenance, Machinery } from "@shared/schema";
 
 const maintenanceSchema = z.object({
@@ -52,7 +52,7 @@ export default function MaintenanceFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/machinery/maintenance", {
+      const response = await fetch( "/api/machinery/maintenance", {
         ...data,
         date: new Date(data.date).toISOString(),
       });
@@ -77,7 +77,7 @@ export default function MaintenanceFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("PUT", `/api/machinery/maintenance/${maintenance?.id}`, {
+      const response = await fetch( `/api/machinery/maintenance/${maintenance?.id}`, {
         ...data,
         date: new Date(data.date).toISOString(),
       });
