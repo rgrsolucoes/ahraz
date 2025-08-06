@@ -132,7 +132,12 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
               <Button
                 type="submit"
                 disabled={createMutation.isPending || updateMutation.isPending}
-                className="bg-agro-green hover:bg-agro-green/90"
+                style={{ 
+                  backgroundColor: '#228B22', 
+                  color: 'white',
+                  border: 'none'
+                }}
+                className="hover:opacity-90"
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? "Salvando..."
