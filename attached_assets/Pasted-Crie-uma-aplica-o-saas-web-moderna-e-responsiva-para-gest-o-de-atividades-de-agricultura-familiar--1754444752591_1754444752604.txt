@@ -1,0 +1,213 @@
+Crie uma aplicação saas web moderna e responsiva para gestão de atividades de agricultura familiar, com foco em propriedades rurais, agronegócio, pecuária, fabricação, comercial, financeiro, suprimentos e maquinários. O sistema deve incluir autenticação de usuários, cadastro de empresas e vinculação de todos os cadastros à empresa correspondente. A aplicação deve ser intuitiva, com design limpo e adaptável para dispositivos móveis e desktops. Ela deve incluir as seguintes funcionalidades principais, divididas em módulos claros para facilitar a implementação e manutenção.
+
+Tecnologias
+
+Frontend: React.js (com CDN via cdn.jsdelivr.net), Tailwind CSS com Shadcn para estilização, JavaScript (ES6+ com Babel, se necessário).
+
+Backend: Node.js com Express.js para API RESTful.
+
+Banco de Dados: Neon, configurado para gerenciar dados relacionais.
+
+Autenticação: JWT com Neon.
+
+
+Estrutura Geral
+
+
+Autenticação de Usuários:
+
+
+Cadastro e login de usuários com email e senha.
+
+Cada usuário pertence a uma empresa (cliente do SaaS).
+
+Autenticação baseada em roles (ex.: admin da empresa, usuário comum).
+
+Proteção de rotas no frontend e backend para acesso autorizado.
+
+JWT com sessões armazenadas no banco.
+
+
+
+Cadastro de Empresas:
+
+
+Tabela de empresas com campos: id_empresa (UUID), nome_empresa, cnpj, endereço, email_contato, telefone, data_criacao.
+
+Cada registro nos outros módulos (propriedades, agronegócio, etc.) deve ter um campo id_empresa para vinculação.
+
+Módulos e Funcionalidades:
+
+Propriedades:
+
+Cadastro de localidades (sítios, chácaras, fazendas): id_propriedade, id_empresa, nome, tipo (sítio/chácara/fazenda), localização (latitude/longitude), tamanho (em hectares).
+
+
+Listagem, edição e exclusão de propriedades, filtradas por id_empresa.
+
+Agronegócio:
+
+Registro de atividades agrícolas: id_atividade, id_empresa, id_propriedade, tipo_atividade (plantio/cultivo/colheita), cultura, data, quantidade (kg ou unidades), observações.
+
+
+
+Relatórios de atividades por propriedade e período.
+
+
+Pecuária:
+
+Registro de ordenhas e coletas de leite: id_registro, id_empresa, id_propriedade, data, quantidade_leite (litros), tipo_animal, observações.
+
+Relatórios de produção por período.
+
+
+Fabricação:
+Registro de manufaturados: id_produto, id_empresa, nome_produto, tipo (ex.: queijo, iogurte), data_producao, quantidade, custo_producao.
+
+Controle de estoque de produtos manufaturados.
+
+Comercial:
+
+Registro de vendas: id_venda, id_empresa, id_produto, data, quantidade, preco_unitario, cliente, observações.
+
+Relatórios de vendas por período, produto ou cliente.
+
+
+Financeiro:
+
+Contas a Receber: Registro de receitas: id_receita, id_empresa, id_venda, valor, data_vencimento, data_pagamento, status (pago/pendente).
+
+Contas a Pagar: Registro de despesas: id_despesa, id_empresa, valor, data_vencimento, data_pagamento, fornecedor, categoria, status.
+
+Caixa: Registro de movimentações: id_movimentacao, id_empresa, tipo (entrada/saída), valor, data, descricao.
+
+Relatórios financeiros (balanço, fluxo de caixa).
+
+
+
+Suprimentos:
+
+Controle de insumos: id_insumo, id_empresa, nome, tipo (semente, fertilizante, etc.), quantidade_estoque, custo_unitario, data_compra.
+
+Registro de consumo de insumos por atividade agrícola ou fabricação.
+
+
+
+Maquinários:
+
+Cadastro de equipamentos: id_equipamento, id_empresa, nome, tipo (máquina/veículo), data_aquisicao, valor_aquisicao.
+
+Registro de manutenções: id_manutencao, id_equipamento, data, custo, descricao.
+
+Relatórios de custos de manutenção por equipamento.
+
+
+
+
+Estrutura do Projeto no Replit
+
+
+
+Diretórios:
+
+/project
+├── /frontend
+│   ├── index.html
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── styles/
+│   │   └── utils/
+├── /backend
+│   ├── server.js
+│   ├── routes/
+│   ├── models/
+│   └── controllers/
+├── .env
+└── package.json
+
+
+
+Frontend:
+
+Estrutura de SPA (Single Page Application) com React.
+
+Componentes reutilizáveis com Shadcn para formulários, tabelas e modais.
+
+Rotas com react-router-dom para navegação entre módulos (ex.: /propriedades, /agricultura, /financeiro).
+
+Estilização com Tailwind CSS.
+
+Chamadas à API com Axios.
+
+
+
+Backend:
+
+API RESTful com Express.js.
+
+Endpoints para CRUD (Create, Read, Update, Delete) de cada módulo.
+
+
+
+Exemplo de endpoints:
+
+
+GET /api/propriedades/:id_empresa (lista propriedades de uma empresa).
+
+POST /api/agricultura (registra atividade agrícola).
+
+PUT /api/financeiro/receber/:id (atualiza status de conta a receber).
+
+
+
+Banco de Dados:
+
+
+Tabelas relacionais com chaves estrangeiras (id_empresa em todas as tabelas).
+
+
+
+Requisitos Adicionais
+
+Segurança:
+
+Validação de entrada no frontend e backend para evitar injeções.
+
+Autenticação em todas as rotas da API (exceto login/cadastro).
+
+Criptografia de senhas no banco (bcrypt).
+
+
+
+Interface:
+
+Design responsivo com Tailwind CSS.
+
+Componentes Shadcn para tabelas dinâmicas, formulários e dashboards.
+
+Filtros e buscas em tabelas (ex.: filtrar vendas por data).
+
+
+
+Performance:
+
+
+Paginação nas listagens (ex.: 10 registros por página).
+
+Cache de consultas frequentes no backend (se Supabase/Neon suportar).
+
+
+
+Deploy no Replit:
+
+Configurar o Replit para rodar frontend e backend simultaneamente (usar concurrently no package.json).
+
+Exemplo de script no package.json:
+
+"scripts": {
+  "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\"",
+  "start:frontend": "cd frontend && npm start",
+  "start:backend": "cd backend && node server.js"
+}
