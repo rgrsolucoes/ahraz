@@ -7,6 +7,10 @@ import {
   insertCompanySchema, 
   insertUserSchema,
   insertPropertySchema,
+  insertCropTypeSchema,
+  insertCropVarietySchema,
+  insertHarvestSchema,
+  insertFieldPlotSchema,
   insertAgricultureActivitySchema,
   insertLivestockRecordSchema,
   insertManufacturingProductSchema,
@@ -239,6 +243,218 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Create agriculture activity error:', error);
       res.status(400).json({ message: 'Invalid activity data' });
+    }
+  });
+
+  // Crop Types routes
+  app.get('/api/crop-types', authenticateToken, async (req: any, res) => {
+    try {
+      const cropTypes = await storage.getCropTypes(req.user.companyId);
+      res.json(cropTypes);
+    } catch (error) {
+      console.error('Get crop types error:', error);
+      res.status(500).json({ message: 'Failed to get crop types' });
+    }
+  });
+
+  app.post('/api/crop-types', authenticateToken, async (req: any, res) => {
+    try {
+      const cropTypeData = insertCropTypeSchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const cropType = await storage.createCropType(cropTypeData);
+      res.status(201).json(cropType);
+    } catch (error) {
+      console.error('Create crop type error:', error);
+      res.status(400).json({ message: 'Invalid crop type data' });
+    }
+  });
+
+  app.put('/api/crop-types/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const cropTypeData = insertCropTypeSchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const cropType = await storage.updateCropType(id, cropTypeData);
+      res.json(cropType);
+    } catch (error) {
+      console.error('Update crop type error:', error);
+      res.status(400).json({ message: 'Invalid crop type data' });
+    }
+  });
+
+  app.delete('/api/crop-types/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCropType(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Delete crop type error:', error);
+      res.status(500).json({ message: 'Failed to delete crop type' });
+    }
+  });
+
+  // Crop Varieties routes
+  app.get('/api/crop-varieties', authenticateToken, async (req: any, res) => {
+    try {
+      const cropVarieties = await storage.getCropVarieties(req.user.companyId);
+      res.json(cropVarieties);
+    } catch (error) {
+      console.error('Get crop varieties error:', error);
+      res.status(500).json({ message: 'Failed to get crop varieties' });
+    }
+  });
+
+  app.post('/api/crop-varieties', authenticateToken, async (req: any, res) => {
+    try {
+      const cropVarietyData = insertCropVarietySchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const cropVariety = await storage.createCropVariety(cropVarietyData);
+      res.status(201).json(cropVariety);
+    } catch (error) {
+      console.error('Create crop variety error:', error);
+      res.status(400).json({ message: 'Invalid crop variety data' });
+    }
+  });
+
+  app.put('/api/crop-varieties/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const cropVarietyData = insertCropVarietySchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const cropVariety = await storage.updateCropVariety(id, cropVarietyData);
+      res.json(cropVariety);
+    } catch (error) {
+      console.error('Update crop variety error:', error);
+      res.status(400).json({ message: 'Invalid crop variety data' });
+    }
+  });
+
+  app.delete('/api/crop-varieties/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCropVariety(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Delete crop variety error:', error);
+      res.status(500).json({ message: 'Failed to delete crop variety' });
+    }
+  });
+
+  // Harvests routes
+  app.get('/api/harvests', authenticateToken, async (req: any, res) => {
+    try {
+      const harvests = await storage.getHarvests(req.user.companyId);
+      res.json(harvests);
+    } catch (error) {
+      console.error('Get harvests error:', error);
+      res.status(500).json({ message: 'Failed to get harvests' });
+    }
+  });
+
+  app.post('/api/harvests', authenticateToken, async (req: any, res) => {
+    try {
+      const harvestData = insertHarvestSchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const harvest = await storage.createHarvest(harvestData);
+      res.status(201).json(harvest);
+    } catch (error) {
+      console.error('Create harvest error:', error);
+      res.status(400).json({ message: 'Invalid harvest data' });
+    }
+  });
+
+  app.put('/api/harvests/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const harvestData = insertHarvestSchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const harvest = await storage.updateHarvest(id, harvestData);
+      res.json(harvest);
+    } catch (error) {
+      console.error('Update harvest error:', error);
+      res.status(400).json({ message: 'Invalid harvest data' });
+    }
+  });
+
+  app.delete('/api/harvests/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteHarvest(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Delete harvest error:', error);
+      res.status(500).json({ message: 'Failed to delete harvest' });
+    }
+  });
+
+  // Field Plots routes
+  app.get('/api/field-plots', authenticateToken, async (req: any, res) => {
+    try {
+      const fieldPlots = await storage.getFieldPlots(req.user.companyId);
+      res.json(fieldPlots);
+    } catch (error) {
+      console.error('Get field plots error:', error);
+      res.status(500).json({ message: 'Failed to get field plots' });
+    }
+  });
+
+  app.post('/api/field-plots', authenticateToken, async (req: any, res) => {
+    try {
+      const fieldPlotData = insertFieldPlotSchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const fieldPlot = await storage.createFieldPlot(fieldPlotData);
+      res.status(201).json(fieldPlot);
+    } catch (error) {
+      console.error('Create field plot error:', error);
+      res.status(400).json({ message: 'Invalid field plot data' });
+    }
+  });
+
+  app.put('/api/field-plots/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const fieldPlotData = insertFieldPlotSchema.parse({
+        ...req.body,
+        companyId: req.user.companyId
+      });
+      
+      const fieldPlot = await storage.updateFieldPlot(id, fieldPlotData);
+      res.json(fieldPlot);
+    } catch (error) {
+      console.error('Update field plot error:', error);
+      res.status(400).json({ message: 'Invalid field plot data' });
+    }
+  });
+
+  app.delete('/api/field-plots/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteFieldPlot(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Delete field plot error:', error);
+      res.status(500).json({ message: 'Failed to delete field plot' });
     }
   });
 

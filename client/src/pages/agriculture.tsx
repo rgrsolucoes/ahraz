@@ -1,22 +1,40 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Plus, Edit, Trash2, Sprout, Tractor, Leaf, TrendingUp } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Plus, Edit, Trash2, Sprout, Wheat, TreePine, Calendar, MapPin } from "lucide-react";
 import AgricultureFormModal from "@/components/modals/agriculture-form";
-import type { AgricultureActivity } from "@shared/schema";
+import { CropTypeForm } from "@/components/modals/crop-type-form";
+import { CropVarietyForm } from "@/components/modals/crop-variety-form";
+import { HarvestForm } from "@/components/modals/harvest-form";
+import { FieldPlotForm } from "@/components/modals/field-plot-form";
+import type { AgricultureActivity, CropType, CropVariety, Harvest, FieldPlot } from "@shared/schema";
+import { formatDate } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export default function Agriculture() {
+  const queryClient = useQueryClient();
+
+  // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState<AgricultureActivity | null>(null);
-  const { toast } = useToast();
+  const [cropTypeModalOpen, setCropTypeModalOpen] = useState(false);
+  const [editingCropType, setEditingCropType] = useState<CropType | null>(null);
+  const [cropVarietyModalOpen, setCropVarietyModalOpen] = useState(false);
+  const [editingCropVariety, setEditingCropVariety] = useState<CropVariety | null>(null);
+  const [harvestModalOpen, setHarvestModalOpen] = useState(false);
+  const [editingHarvest, setEditingHarvest] = useState<Harvest | null>(null);
+  const [fieldPlotModalOpen, setFieldPlotModalOpen] = useState(false);
+  const [editingFieldPlot, setEditingFieldPlot] = useState<FieldPlot | null>(null);
 
-  const { data: activities, isLoading } = useQuery<AgricultureActivity[]>({
+  // Queries
+  const { data: activities = [], isLoading } = useQuery<AgricultureActivity[]>({
     queryKey: ["/api/agriculture"],
   });
 
@@ -24,45 +42,132 @@ export default function Agriculture() {
     queryKey: ["/api/properties"],
   });
 
+  const { data: cropTypes = [], isLoading: cropTypesLoading } = useQuery<CropType[]>({
+    queryKey: ["/api/crop-types"],
+  });
+
+  const { data: cropVarieties = [], isLoading: cropVarietiesLoading } = useQuery<CropVariety[]>({
+    queryKey: ["/api/crop-varieties"],
+  });
+
+  const { data: harvests = [], isLoading: harvestsLoading } = useQuery<Harvest[]>({
+    queryKey: ["/api/harvests"],
+  });
+
+  const { data: fieldPlots = [], isLoading: fieldPlotsLoading } = useQuery<FieldPlot[]>({
+    queryKey: ["/api/field-plots"],
+  });
+
+  // Delete mutations
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/agriculture/${id}`);
+      await apiRequest(`/api/agriculture/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/agriculture"] });
-      toast({
-        title: "Sucesso",
-        description: "Atividade excluída com sucesso",
-      });
+      toast({ title: "Atividade excluída com sucesso" });
     },
     onError: () => {
-      toast({
-        title: "Erro",
-        description: "Falha ao excluir atividade",
-        variant: "destructive",
-      });
+      toast({ title: "Falha ao excluir atividade", variant: "destructive" });
     },
   });
 
+  const deleteCropTypeMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest(`/api/crop-types/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/crop-types"] });
+      toast({ title: "Tipo de cultura excluído com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Falha ao excluir tipo de cultura", variant: "destructive" });
+    },
+  });
+
+  const deleteCropVarietyMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest(`/api/crop-varieties/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/crop-varieties"] });
+      toast({ title: "Variedade excluída com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Falha ao excluir variedade", variant: "destructive" });
+    },
+  });
+
+  const deleteHarvestMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest(`/api/harvests/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/harvests"] });
+      toast({ title: "Safra excluída com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Falha ao excluir safra", variant: "destructive" });
+    },
+  });
+
+  const deleteFieldPlotMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest(`/api/field-plots/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/field-plots"] });
+      toast({ title: "Talhão excluído com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Falha ao excluir talhão", variant: "destructive" });
+    },
+  });
+
+  // Helper functions
   const getTypeColor = (type: string) => {
     switch (type) {
       case "plantio":
-        return "bg-green-100 text-green-800";
+        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
       case "cultivo":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
       case "colheita":
-        return "bg-orange-100 text-orange-800";
+        return "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
     }
   };
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "planejada":
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
+      case "ativa":
+        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+      case "finalizada":
+        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+      default:
+        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+    }
+  };
+
+  const getPropertyName = (propertyId: string) => {
+    const property = properties.find((p: any) => p.id === propertyId);
+    return property ? property.name : "Propriedade não encontrada";
+  };
+
+  const getCropTypeName = (cropTypeId: string) => {
+    const cropType = cropTypes.find((ct) => ct.id === cropTypeId);
+    return cropType ? cropType.name : "Tipo não encontrado";
+  };
+
+  // Handle functions
   const handleEdit = (activity: AgricultureActivity) => {
     setEditingActivity(activity);
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (window.confirm("Tem certeza que deseja excluir esta atividade?")) {
       deleteMutation.mutate(id);
     }
@@ -73,185 +178,502 @@ export default function Agriculture() {
     setEditingActivity(null);
   };
 
-  const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString("pt-BR");
+  const handleEditCropType = (cropType: CropType) => {
+    setEditingCropType(cropType);
+    setCropTypeModalOpen(true);
   };
 
-  // Mock stats for demonstration
-  const stats = {
-    activePlantings: 8,
-    cultivatedArea: 32.1,
-    harvests: 3,
-    productivity: 2.8
+  const handleDeleteCropType = (id: string) => {
+    if (window.confirm("Tem certeza que deseja excluir este tipo de cultura?")) {
+      deleteCropTypeMutation.mutate(id);
+    }
+  };
+
+  const handleEditCropVariety = (cropVariety: CropVariety) => {
+    setEditingCropVariety(cropVariety);
+    setCropVarietyModalOpen(true);
+  };
+
+  const handleDeleteCropVariety = (id: string) => {
+    if (window.confirm("Tem certeza que deseja excluir esta variedade?")) {
+      deleteCropVarietyMutation.mutate(id);
+    }
+  };
+
+  const handleEditHarvest = (harvest: Harvest) => {
+    setEditingHarvest(harvest);
+    setHarvestModalOpen(true);
+  };
+
+  const handleDeleteHarvest = (id: string) => {
+    if (window.confirm("Tem certeza que deseja excluir esta safra?")) {
+      deleteHarvestMutation.mutate(id);
+    }
+  };
+
+  const handleEditFieldPlot = (fieldPlot: FieldPlot) => {
+    setEditingFieldPlot(fieldPlot);
+    setFieldPlotModalOpen(true);
+  };
+
+  const handleDeleteFieldPlot = (id: string) => {
+    if (window.confirm("Tem certeza que deseja excluir este talhão?")) {
+      deleteFieldPlotMutation.mutate(id);
+    }
+  };
+
+  const formatDateBR = (date: string) => {
+    return formatDate(new Date(date), "dd/MM/yyyy", { locale: ptBR });
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-3xl font-bold text-gray-900">Agricultura</h2>
-            <p className="mt-2 text-gray-600">Registre e monitore atividades agrícolas</p>
-          </div>
-          <Button
-            onClick={() => setIsModalOpen(true)}
-            className="mt-4 sm:mt-0 bg-green-600 hover:bg-green-700"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Nova Atividade
-          </Button>
+    <div className="p-6">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Agricultura</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">
+            Gerencie culturas, variedades, safras e talhões
+          </p>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <Sprout className="text-green-600 text-xl" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Plantios Ativos</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.activePlantings}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <Tabs defaultValue="activities" className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="activities" className="flex items-center gap-2">
+            <Sprout className="h-4 w-4" />
+            Atividades
+          </TabsTrigger>
+          <TabsTrigger value="crop-types" className="flex items-center gap-2">
+            <Wheat className="h-4 w-4" />
+            Tipos de Cultura
+          </TabsTrigger>
+          <TabsTrigger value="varieties" className="flex items-center gap-2">
+            <TreePine className="h-4 w-4" />
+            Variedades
+          </TabsTrigger>
+          <TabsTrigger value="harvests" className="flex items-center gap-2">
+            <Calendar className="h-4 w-4" />
+            Safras
+          </TabsTrigger>
+          <TabsTrigger value="field-plots" className="flex items-center gap-2">
+            <MapPin className="h-4 w-4" />
+            Talhões
+          </TabsTrigger>
+        </TabsList>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                <Tractor className="text-yellow-600 text-xl" />
+        {/* Activities Tab */}
+        <TabsContent value="activities" className="mt-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Atividades Agrícolas</CardTitle>
+                <Button
+                  onClick={() => setIsModalOpen(true)}
+                  className="bg-agro-green hover:bg-agro-green/90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nova Atividade
+                </Button>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Área Cultivada</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.cultivatedArea}</p>
-                <p className="text-xs text-gray-500">hectares</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Leaf className="text-orange-600 text-xl" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Colheitas Este Mês</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.harvests}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <TrendingUp className="text-blue-600 text-xl" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Produtividade Média</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.productivity}</p>
-                <p className="text-xs text-gray-500">ton/hectare</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Activities Table */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900">Atividades Recentes</h3>
-          </div>
-          
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Propriedade</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Cultura</TableHead>
-                  <TableHead>Quantidade</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  Array.from({ length: 3 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="space-y-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : activities.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  Nenhuma atividade cadastrada
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead>Cultura</TableHead>
+                      <TableHead>Propriedade</TableHead>
+                      <TableHead>Data</TableHead>
+                      <TableHead>Quantidade</TableHead>
+                      <TableHead>Ações</TableHead>
                     </TableRow>
-                  ))
-                ) : !activities || activities.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                      Nenhuma atividade registrada
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  activities.map((activity) => (
-                    <TableRow key={activity.id} className="hover:bg-gray-50">
-                      <TableCell>{formatDate(activity.date)}</TableCell>
-                      <TableCell className="font-medium">
-                        {/* This would need to be populated from properties data */}
-                        Propriedade
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={getTypeColor(activity.type)}>
-                          {activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{activity.crop}</TableCell>
-                      <TableCell>
-                        {activity.quantity} {activity.unit || ""}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEdit(activity)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDelete(activity.id)}
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {activities.map((activity) => (
+                      <TableRow key={activity.id}>
+                        <TableCell>
+                          <Badge className={getTypeColor(activity.type)}>
+                            {activity.type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">{activity.crop}</TableCell>
+                        <TableCell>{getPropertyName(activity.propertyId)}</TableCell>
+                        <TableCell>{formatDateBR(activity.date)}</TableCell>
+                        <TableCell>
+                          {activity.quantity && activity.unit
+                            ? `${activity.quantity} ${activity.unit}`
+                            : "-"}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEdit(activity)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDelete(activity.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
 
+        {/* Crop Types Tab */}
+        <TabsContent value="crop-types" className="mt-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Tipos de Cultura</CardTitle>
+                <Button
+                  onClick={() => setCropTypeModalOpen(true)}
+                  className="bg-agro-green hover:bg-agro-green/90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo Tipo
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {cropTypesLoading ? (
+                <div className="space-y-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : cropTypes.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  Nenhum tipo de cultura cadastrado
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Descrição</TableHead>
+                      <TableHead>Data de Criação</TableHead>
+                      <TableHead>Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {cropTypes.map((cropType) => (
+                      <TableRow key={cropType.id}>
+                        <TableCell className="font-medium">{cropType.name}</TableCell>
+                        <TableCell>{cropType.description || "-"}</TableCell>
+                        <TableCell>{formatDateBR(cropType.createdAt)}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditCropType(cropType)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteCropType(cropType.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Crop Varieties Tab */}
+        <TabsContent value="varieties" className="mt-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Variedades de Cultura</CardTitle>
+                <Button
+                  onClick={() => setCropVarietyModalOpen(true)}
+                  className="bg-agro-green hover:bg-agro-green/90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nova Variedade
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {cropVarietiesLoading ? (
+                <div className="space-y-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : cropVarieties.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  Nenhuma variedade cadastrada
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Tipo de Cultura</TableHead>
+                      <TableHead>Ciclo (dias)</TableHead>
+                      <TableHead>Descrição</TableHead>
+                      <TableHead>Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {cropVarieties.map((variety) => (
+                      <TableRow key={variety.id}>
+                        <TableCell className="font-medium">{variety.name}</TableCell>
+                        <TableCell>{getCropTypeName(variety.cropTypeId)}</TableCell>
+                        <TableCell>{variety.cycleTime || "-"}</TableCell>
+                        <TableCell>{variety.description || "-"}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditCropVariety(variety)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteCropVariety(variety.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Harvests Tab */}
+        <TabsContent value="harvests" className="mt-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Safras</CardTitle>
+                <Button
+                  onClick={() => setHarvestModalOpen(true)}
+                  className="bg-agro-green hover:bg-agro-green/90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nova Safra
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {harvestsLoading ? (
+                <div className="space-y-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : harvests.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  Nenhuma safra cadastrada
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Data Início</TableHead>
+                      <TableHead>Data Fim</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Observações</TableHead>
+                      <TableHead>Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {harvests.map((harvest) => (
+                      <TableRow key={harvest.id}>
+                        <TableCell className="font-medium">{harvest.name}</TableCell>
+                        <TableCell>{formatDateBR(harvest.startDate)}</TableCell>
+                        <TableCell>{formatDateBR(harvest.endDate)}</TableCell>
+                        <TableCell>
+                          <Badge className={getStatusColor(harvest.status)}>
+                            {harvest.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{harvest.notes || "-"}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditHarvest(harvest)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteHarvest(harvest.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Field Plots Tab */}
+        <TabsContent value="field-plots" className="mt-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Talhões</CardTitle>
+                <Button
+                  onClick={() => setFieldPlotModalOpen(true)}
+                  className="bg-agro-green hover:bg-agro-green/90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo Talhão
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {fieldPlotsLoading ? (
+                <div className="space-y-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : fieldPlots.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  Nenhum talhão cadastrado
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Propriedade</TableHead>
+                      <TableHead>Área (ha)</TableHead>
+                      <TableHead>Tipo de Solo</TableHead>
+                      <TableHead>Observações</TableHead>
+                      <TableHead>Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {fieldPlots.map((fieldPlot) => (
+                      <TableRow key={fieldPlot.id}>
+                        <TableCell className="font-medium">{fieldPlot.name}</TableCell>
+                        <TableCell>{getPropertyName(fieldPlot.propertyId)}</TableCell>
+                        <TableCell>{fieldPlot.area}</TableCell>
+                        <TableCell>{fieldPlot.soilType || "-"}</TableCell>
+                        <TableCell>{fieldPlot.notes || "-"}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditFieldPlot(fieldPlot)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteFieldPlot(fieldPlot.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Modals */}
       <AgricultureFormModal
         open={isModalOpen}
-        onOpenChange={handleModalClose}
+        onClose={handleModalClose}
         activity={editingActivity}
-        properties={properties}
+      />
+
+      <CropTypeForm
+        open={cropTypeModalOpen}
+        onClose={() => {
+          setCropTypeModalOpen(false);
+          setEditingCropType(null);
+        }}
+        cropType={editingCropType}
+      />
+
+      <CropVarietyForm
+        open={cropVarietyModalOpen}
+        onClose={() => {
+          setCropVarietyModalOpen(false);
+          setEditingCropVariety(null);
+        }}
+        cropVariety={editingCropVariety}
+      />
+
+      <HarvestForm
+        open={harvestModalOpen}
+        onClose={() => {
+          setHarvestModalOpen(false);
+          setEditingHarvest(null);
+        }}
+        harvest={editingHarvest}
+      />
+
+      <FieldPlotForm
+        open={fieldPlotModalOpen}
+        onClose={() => {
+          setFieldPlotModalOpen(false);
+          setEditingFieldPlot(null);
+        }}
+        fieldPlot={editingFieldPlot}
       />
     </div>
   );

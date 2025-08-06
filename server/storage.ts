@@ -2,6 +2,10 @@ import {
   companies,
   users,
   properties,
+  cropTypes,
+  cropVarieties,
+  harvests,
+  fieldPlots,
   agricultureActivities,
   livestockRecords,
   manufacturingProducts,
@@ -19,6 +23,14 @@ import {
   type InsertUser,
   type Property,
   type InsertProperty,
+  type CropType,
+  type InsertCropType,
+  type CropVariety,
+  type InsertCropVariety,
+  type Harvest,
+  type InsertHarvest,
+  type FieldPlot,
+  type InsertFieldPlot,
   type AgricultureActivity,
   type InsertAgricultureActivity,
   type LivestockRecord,
@@ -62,6 +74,30 @@ export interface IStorage {
   getProperty(id: string, companyId: string): Promise<Property | undefined>;
   updateProperty(id: string, companyId: string, updates: Partial<InsertProperty>): Promise<Property>;
   deleteProperty(id: string, companyId: string): Promise<void>;
+
+  // Crop types operations
+  createCropType(cropType: InsertCropType): Promise<CropType>;
+  getCropTypes(companyId: string): Promise<CropType[]>;
+  updateCropType(id: string, updates: InsertCropType): Promise<CropType>;
+  deleteCropType(id: string): Promise<void>;
+
+  // Crop varieties operations
+  createCropVariety(cropVariety: InsertCropVariety): Promise<CropVariety>;
+  getCropVarieties(companyId: string): Promise<CropVariety[]>;
+  updateCropVariety(id: string, updates: InsertCropVariety): Promise<CropVariety>;
+  deleteCropVariety(id: string): Promise<void>;
+
+  // Harvests operations
+  createHarvest(harvest: InsertHarvest): Promise<Harvest>;
+  getHarvests(companyId: string): Promise<Harvest[]>;
+  updateHarvest(id: string, updates: InsertHarvest): Promise<Harvest>;
+  deleteHarvest(id: string): Promise<void>;
+
+  // Field plots operations
+  createFieldPlot(fieldPlot: InsertFieldPlot): Promise<FieldPlot>;
+  getFieldPlots(companyId: string): Promise<FieldPlot[]>;
+  updateFieldPlot(id: string, updates: InsertFieldPlot): Promise<FieldPlot>;
+  deleteFieldPlot(id: string): Promise<void>;
 
   // Agriculture operations
   createAgricultureActivity(activity: InsertAgricultureActivity): Promise<AgricultureActivity>;
@@ -196,6 +232,94 @@ export class DatabaseStorage implements IStorage {
 
   async deleteAgricultureActivity(id: string, companyId: string): Promise<void> {
     await db.delete(agricultureActivities).where(and(eq(agricultureActivities.id, id), eq(agricultureActivities.companyId, companyId)));
+  }
+
+  // Crop types operations
+  async createCropType(cropTypeData: InsertCropType): Promise<CropType> {
+    const [cropType] = await db.insert(cropTypes).values(cropTypeData).returning();
+    return cropType;
+  }
+
+  async getCropTypes(companyId: string): Promise<CropType[]> {
+    return await db.select().from(cropTypes).where(eq(cropTypes.companyId, companyId)).orderBy(desc(cropTypes.createdAt));
+  }
+
+  async updateCropType(id: string, updates: InsertCropType): Promise<CropType> {
+    const [cropType] = await db.update(cropTypes)
+      .set(updates)
+      .where(eq(cropTypes.id, id))
+      .returning();
+    return cropType;
+  }
+
+  async deleteCropType(id: string): Promise<void> {
+    await db.delete(cropTypes).where(eq(cropTypes.id, id));
+  }
+
+  // Crop varieties operations
+  async createCropVariety(cropVarietyData: InsertCropVariety): Promise<CropVariety> {
+    const [cropVariety] = await db.insert(cropVarieties).values(cropVarietyData).returning();
+    return cropVariety;
+  }
+
+  async getCropVarieties(companyId: string): Promise<CropVariety[]> {
+    return await db.select().from(cropVarieties).where(eq(cropVarieties.companyId, companyId)).orderBy(desc(cropVarieties.createdAt));
+  }
+
+  async updateCropVariety(id: string, updates: InsertCropVariety): Promise<CropVariety> {
+    const [cropVariety] = await db.update(cropVarieties)
+      .set(updates)
+      .where(eq(cropVarieties.id, id))
+      .returning();
+    return cropVariety;
+  }
+
+  async deleteCropVariety(id: string): Promise<void> {
+    await db.delete(cropVarieties).where(eq(cropVarieties.id, id));
+  }
+
+  // Harvests operations
+  async createHarvest(harvestData: InsertHarvest): Promise<Harvest> {
+    const [harvest] = await db.insert(harvests).values(harvestData).returning();
+    return harvest;
+  }
+
+  async getHarvests(companyId: string): Promise<Harvest[]> {
+    return await db.select().from(harvests).where(eq(harvests.companyId, companyId)).orderBy(desc(harvests.startDate));
+  }
+
+  async updateHarvest(id: string, updates: InsertHarvest): Promise<Harvest> {
+    const [harvest] = await db.update(harvests)
+      .set(updates)
+      .where(eq(harvests.id, id))
+      .returning();
+    return harvest;
+  }
+
+  async deleteHarvest(id: string): Promise<void> {
+    await db.delete(harvests).where(eq(harvests.id, id));
+  }
+
+  // Field plots operations
+  async createFieldPlot(fieldPlotData: InsertFieldPlot): Promise<FieldPlot> {
+    const [fieldPlot] = await db.insert(fieldPlots).values(fieldPlotData).returning();
+    return fieldPlot;
+  }
+
+  async getFieldPlots(companyId: string): Promise<FieldPlot[]> {
+    return await db.select().from(fieldPlots).where(eq(fieldPlots.companyId, companyId)).orderBy(desc(fieldPlots.createdAt));
+  }
+
+  async updateFieldPlot(id: string, updates: InsertFieldPlot): Promise<FieldPlot> {
+    const [fieldPlot] = await db.update(fieldPlots)
+      .set(updates)
+      .where(eq(fieldPlots.id, id))
+      .returning();
+    return fieldPlot;
+  }
+
+  async deleteFieldPlot(id: string): Promise<void> {
+    await db.delete(fieldPlots).where(eq(fieldPlots.id, id));
   }
 
   // Livestock operations

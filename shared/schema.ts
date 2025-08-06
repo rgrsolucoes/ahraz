@@ -51,13 +51,61 @@ export const properties = pgTable("properties", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Agriculture activities table
+// Crop types table
+export const cropTypes = pgTable("crop_types", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: uuid("company_id").references(() => companies.id).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Crop varieties table
+export const cropVarieties = pgTable("crop_varieties", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: uuid("company_id").references(() => companies.id).notNull(),
+  cropTypeId: uuid("crop_type_id").references(() => cropTypes.id).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  cycleTime: integer("cycle_time"), // days
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Harvests/Seasons table
+export const harvests = pgTable("harvests", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: uuid("company_id").references(() => companies.id).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  status: varchar("status", { length: 20 }).default("planejada").notNull(), // planejada, ativa, finalizada
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Field plots table
+export const fieldPlots = pgTable("field_plots", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: uuid("company_id").references(() => companies.id).notNull(),
+  propertyId: uuid("property_id").references(() => properties.id).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  area: decimal("area", { precision: 10, scale: 2 }).notNull(), // hectares
+  soilType: varchar("soil_type", { length: 50 }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Agriculture activities table (updated)
 export const agricultureActivities = pgTable("agriculture_activities", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   companyId: uuid("company_id").references(() => companies.id).notNull(),
   propertyId: uuid("property_id").references(() => properties.id).notNull(),
+  fieldPlotId: uuid("field_plot_id").references(() => fieldPlots.id),
+  cropTypeId: uuid("crop_type_id").references(() => cropTypes.id),
+  cropVarietyId: uuid("crop_variety_id").references(() => cropVarieties.id),
+  harvestId: uuid("harvest_id").references(() => harvests.id),
   type: varchar("type", { length: 50 }).notNull(), // plantio, cultivo, colheita
-  crop: varchar("crop", { length: 100 }).notNull(),
+  crop: varchar("crop", { length: 100 }).notNull(), // kept for backward compatibility
   date: timestamp("date").notNull(),
   quantity: decimal("quantity", { precision: 10, scale: 2 }),
   unit: varchar("unit", { length: 20 }), // kg, tons, units
@@ -258,6 +306,17 @@ export const insertSupplyConsumptionSchema = createInsertSchema(supplyConsumptio
 export const insertMachinerySchema = createInsertSchema(machinery).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertMachineryMaintenanceSchema = createInsertSchema(machineryMaintenance).omit({ id: true, createdAt: true });
 
+// New agriculture schemas
+export const insertCropTypeSchema = createInsertSchema(cropTypes).omit({ id: true, createdAt: true });
+export const insertCropVarietySchema = createInsertSchema(cropVarieties).omit({ id: true, createdAt: true });
+export const insertHarvestSchema = createInsertSchema(harvests).omit({ id: true, createdAt: true });
+export const insertFieldPlotSchema = createInsertSchema(fieldPlots).omit({ id: true, createdAt: true }).extend({
+  area: z.union([z.string(), z.number()]).transform((val) => {
+    if (typeof val === 'string') return val;
+    return val.toString();
+  }),
+});
+
 // Types
 export type Company = typeof companies.$inferSelect;
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
@@ -287,3 +346,13 @@ export type Machinery = typeof machinery.$inferSelect;
 export type InsertMachinery = z.infer<typeof insertMachinerySchema>;
 export type MachineryMaintenance = typeof machineryMaintenance.$inferSelect;
 export type InsertMachineryMaintenance = z.infer<typeof insertMachineryMaintenanceSchema>;
+
+// New agriculture types
+export type CropType = typeof cropTypes.$inferSelect;
+export type InsertCropType = z.infer<typeof insertCropTypeSchema>;
+export type CropVariety = typeof cropVarieties.$inferSelect;
+export type InsertCropVariety = z.infer<typeof insertCropVarietySchema>;
+export type Harvest = typeof harvests.$inferSelect;
+export type InsertHarvest = z.infer<typeof insertHarvestSchema>;
+export type FieldPlot = typeof fieldPlots.$inferSelect;
+export type InsertFieldPlot = z.infer<typeof insertFieldPlotSchema>;

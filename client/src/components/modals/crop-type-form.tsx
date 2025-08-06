@@ -1,0 +1,148 @@
+import { useState, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { insertCropTypeSchema, type CropType } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { toast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+const formSchema = insertCropTypeSchema.extend({
+  name: z.string().min(1, "Nome é obrigatório"),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+interface CropTypeFormProps {
+  open: boolean;
+  onClose: () => void;
+  cropType?: CropType | null;
+}
+
+export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
+  const queryClient = useQueryClient();
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+    },
+  });
+
+  useEffect(() => {
+    if (cropType) {
+      form.reset({
+        name: cropType.name,
+        description: cropType.description || "",
+      });
+    } else {
+      form.reset({
+        name: "",
+        description: "",
+      });
+    }
+  }, [cropType, form]);
+
+  const createMutation = useMutation({
+    mutationFn: (data: FormData) => apiRequest("/api/crop-types", "POST", data),
+    onSuccess: () => {
+      toast({ title: "Tipo de cultura criado com sucesso!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/crop-types"] });
+      onClose();
+    },
+    onError: () => {
+      toast({ title: "Erro ao criar tipo de cultura", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: FormData) => apiRequest(`/api/crop-types/${cropType?.id}`, "PUT", data),
+    onSuccess: () => {
+      toast({ title: "Tipo de cultura atualizado com sucesso!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/crop-types"] });
+      onClose();
+    },
+    onError: () => {
+      toast({ title: "Erro ao atualizar tipo de cultura", variant: "destructive" });
+    },
+  });
+
+  const handleSubmit = (data: FormData) => {
+    if (cropType) {
+      updateMutation.mutate(data);
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={() => onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {cropType ? "Editar Tipo de Cultura" : "Novo Tipo de Cultura"}
+          </DialogTitle>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome*</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ex: Milho, Soja, Trigo..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descrição</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Descrição opcional do tipo de cultura..."
+                      rows={3}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button type="button" variant="outline" onClick={onClose}>
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={createMutation.isPending || updateMutation.isPending}
+                className="bg-agro-green hover:bg-agro-green/90"
+              >
+                {createMutation.isPending || updateMutation.isPending
+                  ? "Salvando..."
+                  : cropType
+                    ? "Atualizar"
+                    : "Criar"}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
