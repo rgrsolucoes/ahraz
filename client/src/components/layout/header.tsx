@@ -33,7 +33,7 @@ export default function Header({ onMobileMenuToggle }: HeaderProps) {
               <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
                 <Sprout className="text-white h-4 w-4" />
               </div>
-              <h1 className="ml-3 text-xl font-bold text-gray-900">AgroGestão</h1>
+              <h1 className="ml-3 text-xl font-bold text-gray-900">Ahraz</h1>
             </div>
           </div>
 
@@ -41,7 +41,7 @@ export default function Header({ onMobileMenuToggle }: HeaderProps) {
             <div className="hidden sm:block">
               <div className="text-right">
                 <div className="text-sm font-medium text-gray-900">{user?.email}</div>
-                <div className="text-xs text-gray-500">AgroGestão</div>
+                <div className="text-xs text-gray-500">Ahraz</div>
               </div>
             </div>
 

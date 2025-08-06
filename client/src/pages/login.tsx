@@ -57,7 +57,7 @@ export default function Login() {
               <div className="w-16 h-16 bg-green-600 rounded-xl flex items-center justify-center mx-auto mb-4">
                 <Sprout className="text-white text-2xl" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">AgroGestão</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Ahraz</h1>
               <p className="text-gray-600 mt-2">Sistema de Gestão Rural</p>
             </div>
 

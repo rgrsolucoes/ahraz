@@ -1,8 +1,8 @@
-# AgroGestão - SaaS Web Application for Family Farm Management
+# Ahraz - SaaS Web Application for Family Farm Management
 
 ## Overview
 
-AgroGestão is a modern, responsive SaaS web application designed for comprehensive family farm management. The platform provides multi-tenant functionality for managing rural properties, agriculture activities, livestock operations, manufacturing, commercial activities, financial tracking, supply management, and machinery maintenance. Built with a React frontend and Express.js backend, the application uses PostgreSQL (via Neon) for data persistence and JWT authentication for secure access control.
+Ahraz is a modern, responsive SaaS web application designed for comprehensive family farm management. The platform provides multi-tenant functionality for managing rural properties, agriculture activities, livestock operations, manufacturing, commercial activities, financial tracking, supply management, and machinery maintenance. Built with a React frontend and Express.js backend, the application uses PostgreSQL (via Neon) for data persistence and JWT authentication for secure access control.
 
 ## User Preferences
 
