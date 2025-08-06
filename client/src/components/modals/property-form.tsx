@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -51,13 +52,34 @@ export default function PropertyFormModal({
   const form = useForm<PropertyFormValues>({
     resolver: zodResolver(propertySchema),
     defaultValues: {
-      name: property?.name || "",
-      type: property?.type as "fazenda" | "sitio" | "chacara" || "fazenda",
-      size: property?.size ? parseFloat(property.size) : undefined,
-      latitude: property?.latitude ? parseFloat(property.latitude) : undefined,
-      longitude: property?.longitude ? parseFloat(property.longitude) : undefined,
+      name: "",
+      type: "fazenda",
+      size: 0,
+      latitude: undefined,
+      longitude: undefined,
     },
   });
+
+  // Reset form with property data when property changes
+  useEffect(() => {
+    if (property) {
+      form.reset({
+        name: property.name || "",
+        type: property.type as "fazenda" | "sitio" | "chacara" || "fazenda",
+        size: property.size ? parseFloat(property.size) : 0,
+        latitude: property.latitude ? parseFloat(property.latitude) : undefined,
+        longitude: property.longitude ? parseFloat(property.longitude) : undefined,
+      });
+    } else {
+      form.reset({
+        name: "",
+        type: "fazenda",
+        size: 0,
+        latitude: undefined,
+        longitude: undefined,
+      });
+    }
+  }, [property, form]);
 
   const createMutation = useMutation({
     mutationFn: async (data: PropertyFormValues) => {
