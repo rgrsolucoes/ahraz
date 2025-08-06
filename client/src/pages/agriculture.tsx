@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Sprout, Tractor, Leaf, TrendingUp } from "lucide-react";
-import ActivityFormModal from "@/components/modals/activity-form";
+import AgricultureFormModal from "@/components/modals/agriculture-form";
 import type { AgricultureActivity } from "@shared/schema";
 
 export default function Agriculture() {
@@ -18,6 +18,10 @@ export default function Agriculture() {
 
   const { data: activities, isLoading } = useQuery<AgricultureActivity[]>({
     queryKey: ["/api/agriculture"],
+  });
+
+  const { data: properties = [] } = useQuery({
+    queryKey: ["/api/properties"],
   });
 
   const deleteMutation = useMutation({
@@ -243,10 +247,11 @@ export default function Agriculture() {
         </CardContent>
       </Card>
 
-      <ActivityFormModal
+      <AgricultureFormModal
         open={isModalOpen}
         onOpenChange={handleModalClose}
         activity={editingActivity}
+        properties={properties}
       />
     </div>
   );
