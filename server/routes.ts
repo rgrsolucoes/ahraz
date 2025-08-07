@@ -382,8 +382,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/harvests', authenticateToken, async (req: any, res) => {
     try {
-      const harvestData = insertHarvestSchema.parse({
+      // Convert string dates to Date objects before parsing
+      const bodyWithDates = {
         ...req.body,
+        startDate: new Date(req.body.startDate),
+        endDate: new Date(req.body.endDate)
+      };
+      const harvestData = insertHarvestSchema.parse({
+        ...bodyWithDates,
         companyId: req.user.companyId
       });
       
@@ -398,8 +404,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/harvests/:id', authenticateToken, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const harvestData = insertHarvestSchema.parse({
+      // Convert string dates to Date objects before parsing
+      const bodyWithDates = {
         ...req.body,
+        startDate: new Date(req.body.startDate),
+        endDate: new Date(req.body.endDate)
+      };
+      const harvestData = insertHarvestSchema.parse({
+        ...bodyWithDates,
         companyId: req.user.companyId
       });
       
