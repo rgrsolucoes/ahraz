@@ -6,7 +6,7 @@ import { z } from "zod";
 import { insertCropTypeSchema, type CropType } from "@shared/schema";
 
 import { toast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -143,12 +143,17 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
   });
 
   const handleSubmit = (data: FormData) => {
+    console.log("=== CROP TYPE FORM SUBMITTED ===");
     console.log("Form submitted with data:", data);
     console.log("Form errors:", form.formState.errors);
+    console.log("Form valid:", form.formState.isValid);
+    console.log("cropType exists:", !!cropType);
     
     if (cropType) {
+      console.log("Calling updateMutation.mutate");
       updateMutation.mutate(data);
     } else {
+      console.log("Calling createMutation.mutate");
       createMutation.mutate(data);
     }
   };
@@ -160,6 +165,9 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
           <DialogTitle>
             {cropType ? "Editar Tipo de Cultura" : "Novo Tipo de Cultura"}
           </DialogTitle>
+          <DialogDescription>
+            {cropType ? "Edite as informações do tipo de cultura" : "Adicione um novo tipo de cultura ao sistema"}
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -210,6 +218,7 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
                   border: 'none'
                 }}
                 className="hover:opacity-90"
+                onClick={() => console.log("=== BUTTON CLICKED ===")}
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? "Salvando..."

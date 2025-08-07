@@ -6,7 +6,7 @@ import { z } from "zod";
 import { insertCropVarietySchema, type CropVariety, type CropType } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -150,6 +150,9 @@ export function CropVarietyForm({ open, onClose, cropVariety }: CropVarietyFormP
           <DialogTitle>
             {cropVariety ? "Editar Variedade" : "Nova Variedade"}
           </DialogTitle>
+          <DialogDescription>
+            {cropVariety ? "Edite as informações da variedade" : "Adicione uma nova variedade ao sistema"}
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
