@@ -6,7 +6,7 @@ import { z } from "zod";
 import { insertFieldPlotSchema, type FieldPlot, type Property } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -153,6 +153,9 @@ export function FieldPlotForm({ open, onClose, fieldPlot }: FieldPlotFormProps) 
           <DialogTitle>
             {fieldPlot ? "Editar Talhão" : "Novo Talhão"}
           </DialogTitle>
+          <DialogDescription>
+            {fieldPlot ? "Edite as informações do talhão" : "Adicione um novo talhão ao sistema"}
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -267,6 +270,12 @@ export function FieldPlotForm({ open, onClose, fieldPlot }: FieldPlotFormProps) 
                   border: 'none'
                 }}
                 className="hover:opacity-90"
+                onClick={(e) => {
+                  const formData = form.getValues();
+                  if (formData.name && formData.propertyId && formData.area) {
+                    handleSubmit(formData);
+                  }
+                }}
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? "Salvando..."

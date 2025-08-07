@@ -143,17 +143,9 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
   });
 
   const handleSubmit = (data: FormData) => {
-    console.log("=== CROP TYPE FORM SUBMITTED ===");
-    console.log("Form submitted with data:", data);
-    console.log("Form errors:", form.formState.errors);
-    console.log("Form valid:", form.formState.isValid);
-    console.log("cropType exists:", !!cropType);
-    
     if (cropType) {
-      console.log("Calling updateMutation.mutate");
       updateMutation.mutate(data);
     } else {
-      console.log("Calling createMutation.mutate");
       createMutation.mutate(data);
     }
   };
@@ -219,17 +211,9 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
                 }}
                 className="hover:opacity-90"
                 onClick={(e) => {
-                  console.log("=== BUTTON CLICKED ===");
-                  console.log("Form state:", form.formState);
-                  console.log("Form values:", form.getValues());
-                  
-                  // Force form submission if not happening automatically
                   const formData = form.getValues();
                   if (formData.name && formData.name.trim() !== "") {
-                    console.log("Manually triggering handleSubmit");
                     handleSubmit(formData);
-                  } else {
-                    console.log("Form validation failed - name is required");
                   }
                 }}
               >

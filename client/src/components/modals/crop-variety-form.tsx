@@ -247,6 +247,12 @@ export function CropVarietyForm({ open, onClose, cropVariety }: CropVarietyFormP
                   border: 'none'
                 }}
                 className="hover:opacity-90"
+                onClick={(e) => {
+                  const formData = form.getValues();
+                  if (formData.name && formData.name.trim() !== "" && formData.cropTypeId) {
+                    handleSubmit(formData);
+                  }
+                }}
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? "Salvando..."

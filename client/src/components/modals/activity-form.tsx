@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -168,6 +168,9 @@ export default function ActivityFormModal({
           <DialogTitle>
             {activity ? "Editar Atividade" : "Nova Atividade Agrícola"}
           </DialogTitle>
+          <DialogDescription>
+            {activity ? "Edite as informações da atividade" : "Adicione uma nova atividade agrícola ao sistema"}
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -309,6 +312,12 @@ export default function ActivityFormModal({
                 type="submit"
                 className="flex-1 bg-green-600 hover:bg-green-700"
                 disabled={isSubmitting}
+                onClick={(e) => {
+                  const formData = form.getValues();
+                  if (formData.propertyId && formData.type && formData.crop && formData.date) {
+                    onSubmit(formData);
+                  }
+                }}
               >
                 {isSubmitting
                   ? activity
