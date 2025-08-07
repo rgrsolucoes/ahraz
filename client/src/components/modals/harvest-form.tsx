@@ -63,13 +63,35 @@ export function HarvestForm({ open, onClose, harvest }: HarvestFormProps) {
   }, [harvest, form]);
 
   const createMutation = useMutation({
-    mutationFn: (data: FormData) => {
+    mutationFn: async (data: FormData) => {
       const formattedData = {
         ...data,
         startDate: new Date(data.startDate).toISOString(),
         endDate: new Date(data.endDate).toISOString(),
       };
-      return apiRequest("/api/harvests", "POST", formattedData);
+      
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("/api/harvests", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(formattedData),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({ title: "Safra criada com sucesso!" });
@@ -82,13 +104,35 @@ export function HarvestForm({ open, onClose, harvest }: HarvestFormProps) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: FormData) => {
+    mutationFn: async (data: FormData) => {
       const formattedData = {
         ...data,
         startDate: new Date(data.startDate).toISOString(),
         endDate: new Date(data.endDate).toISOString(),
       };
-      return apiRequest(`/api/harvests/${harvest?.id}`, "PUT", formattedData);
+      
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/harvests/${harvest?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(formattedData),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({ title: "Safra atualizada com sucesso!" });

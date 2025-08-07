@@ -52,10 +52,33 @@ export default function LivestockFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch( "/api/livestock", {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const formattedData = {
         ...data,
         date: new Date(data.date).toISOString(),
+      };
+      
+      const response = await fetch("/api/livestock", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(formattedData),
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/livestock"] });
@@ -77,10 +100,33 @@ export default function LivestockFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch( `/api/livestock/${record?.id}`, {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const formattedData = {
         ...data,
         date: new Date(data.date).toISOString(),
+      };
+      
+      const response = await fetch(`/api/livestock/${record?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(formattedData),
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/livestock"] });

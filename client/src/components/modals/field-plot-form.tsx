@@ -69,7 +69,30 @@ export function FieldPlotForm({ open, onClose, fieldPlot }: FieldPlotFormProps) 
   }, [fieldPlot, form]);
 
   const createMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest("/api/field-plots", "POST", data),
+    mutationFn: async (data: FormData) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("/api/field-plots", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       toast({ title: "Talhão criado com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ["/api/field-plots"] });
@@ -81,7 +104,30 @@ export function FieldPlotForm({ open, onClose, fieldPlot }: FieldPlotFormProps) 
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest(`/api/field-plots/${fieldPlot?.id}`, "PUT", data),
+    mutationFn: async (data: FormData) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/field-plots/${fieldPlot?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       toast({ title: "Talhão atualizado com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ["/api/field-plots"] });

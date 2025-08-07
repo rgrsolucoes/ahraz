@@ -66,7 +66,30 @@ export function CropVarietyForm({ open, onClose, cropVariety }: CropVarietyFormP
   }, [cropVariety, form]);
 
   const createMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest("/api/crop-varieties", "POST", data),
+    mutationFn: async (data: FormData) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("/api/crop-varieties", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       toast({ title: "Variedade criada com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ["/api/crop-varieties"] });
@@ -78,7 +101,30 @@ export function CropVarietyForm({ open, onClose, cropVariety }: CropVarietyFormP
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest(`/api/crop-varieties/${cropVariety?.id}`, "PUT", data),
+    mutationFn: async (data: FormData) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/crop-varieties/${cropVariety?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       toast({ title: "Variedade atualizada com sucesso!" });
       queryClient.invalidateQueries({ queryKey: ["/api/crop-varieties"] });

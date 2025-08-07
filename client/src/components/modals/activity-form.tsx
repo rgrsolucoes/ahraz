@@ -58,10 +58,33 @@ export default function ActivityFormModal({
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch( "/api/agriculture", {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const formattedData = {
         ...data,
         date: new Date(data.date).toISOString(),
+      };
+      
+      const response = await fetch("/api/agriculture", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(formattedData),
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/agriculture"] });
@@ -83,10 +106,33 @@ export default function ActivityFormModal({
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch( `/api/agriculture/${activity?.id}`, {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const formattedData = {
         ...data,
         date: new Date(data.date).toISOString(),
+      };
+      
+      const response = await fetch(`/api/agriculture/${activity?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(formattedData),
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/agriculture"] });
