@@ -61,7 +61,23 @@ export default function Agriculture() {
   // Delete mutations
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/agriculture/${id}`, "DELETE");
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/agriculture/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/agriculture"] });
@@ -74,7 +90,23 @@ export default function Agriculture() {
 
   const deleteCropTypeMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/crop-types/${id}`, "DELETE");
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/crop-types/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/crop-types"] });
@@ -87,7 +119,23 @@ export default function Agriculture() {
 
   const deleteCropVarietyMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/crop-varieties/${id}`, "DELETE");
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/crop-varieties/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/crop-varieties"] });
@@ -100,7 +148,23 @@ export default function Agriculture() {
 
   const deleteHarvestMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/harvests/${id}`, "DELETE");
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/harvests/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/harvests"] });
@@ -113,7 +177,23 @@ export default function Agriculture() {
 
   const deleteFieldPlotMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/field-plots/${id}`, "DELETE");
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/field-plots/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/field-plots"] });

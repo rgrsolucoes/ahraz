@@ -19,7 +19,7 @@ const activitySchema = z.object({
   }),
   crop: z.string().min(1, "Cultura é obrigatória"),
   date: z.string().min(1, "Data é obrigatória"),
-  quantity: z.string().optional().transform((val) => val ? parseFloat(val) : undefined),
+  quantity: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
   unit: z.string().optional(),
   notes: z.string().optional(),
 });
@@ -50,7 +50,7 @@ export default function ActivityFormModal({
       type: activity?.type as "plantio" | "cultivo" | "colheita" || "plantio",
       crop: activity?.crop || "",
       date: activity?.date ? new Date(activity.date).toISOString().split('T')[0] : "",
-      quantity: activity?.quantity?.toString() || "",
+      quantity: activity?.quantity ? activity.quantity.toString() : "",
       unit: activity?.unit || "",
       notes: activity?.notes || "",
     },
