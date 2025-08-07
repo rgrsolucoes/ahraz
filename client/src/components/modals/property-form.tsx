@@ -88,7 +88,29 @@ export default function PropertyFormModal({
         ...data,
         size: data.size || 0, // Default to 0 if no size provided
       };
-      const response = await fetch( "/api/properties", createData);
+      
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("/api/properties", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(createData),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
@@ -115,7 +137,29 @@ export default function PropertyFormModal({
         ...data,
         size: data.size || 0, // Default to 0 if no size provided
       };
-      const response = await fetch( `/api/properties/${property?.id}`, updateData);
+      
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/properties/${property?.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(updateData),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
@@ -249,6 +293,12 @@ export default function PropertyFormModal({
                 type="submit"
                 className="flex-1 bg-green-600 hover:bg-green-700"
                 disabled={isSubmitting}
+                onClick={(e) => {
+                  const formData = form.getValues();
+                  if (formData.name && formData.type) {
+                    onSubmit(formData);
+                  }
+                }}
               >
                 {isSubmitting
                   ? property
