@@ -329,8 +329,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/crop-varieties', authenticateToken, async (req: any, res) => {
     try {
-      const cropVarietyData = insertCropVarietySchema.parse({
+      // Convert cycleTime to number if it's a string
+      const bodyWithNumbers = {
         ...req.body,
+        cycleTime: req.body.cycleTime ? parseInt(req.body.cycleTime, 10) : undefined
+      };
+      const cropVarietyData = insertCropVarietySchema.parse({
+        ...bodyWithNumbers,
         companyId: req.user.companyId
       });
       
@@ -345,8 +350,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/crop-varieties/:id', authenticateToken, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const cropVarietyData = insertCropVarietySchema.parse({
+      // Convert cycleTime to number if it's a string
+      const bodyWithNumbers = {
         ...req.body,
+        cycleTime: req.body.cycleTime ? parseInt(req.body.cycleTime, 10) : undefined
+      };
+      const cropVarietyData = insertCropVarietySchema.parse({
+        ...bodyWithNumbers,
         companyId: req.user.companyId
       });
       
