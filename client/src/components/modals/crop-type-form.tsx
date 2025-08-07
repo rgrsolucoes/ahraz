@@ -218,7 +218,20 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
                   border: 'none'
                 }}
                 className="hover:opacity-90"
-                onClick={() => console.log("=== BUTTON CLICKED ===")}
+                onClick={(e) => {
+                  console.log("=== BUTTON CLICKED ===");
+                  console.log("Form state:", form.formState);
+                  console.log("Form values:", form.getValues());
+                  
+                  // Force form submission if not happening automatically
+                  const formData = form.getValues();
+                  if (formData.name && formData.name.trim() !== "") {
+                    console.log("Manually triggering handleSubmit");
+                    handleSubmit(formData);
+                  } else {
+                    console.log("Form validation failed - name is required");
+                  }
+                }}
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? "Salvando..."
