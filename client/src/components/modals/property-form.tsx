@@ -293,12 +293,6 @@ export default function PropertyFormModal({
                 type="submit"
                 className="flex-1 bg-green-600 hover:bg-green-700"
                 disabled={isSubmitting}
-                onClick={(e) => {
-                  const formData = form.getValues();
-                  if (formData.name && formData.type) {
-                    onSubmit(formData);
-                  }
-                }}
               >
                 {isSubmitting
                   ? property
