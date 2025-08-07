@@ -39,15 +39,23 @@ const authenticateToken = async (req: any, res: any, next: any) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
+  console.log('Auth middleware - header:', authHeader);
+  console.log('Auth middleware - token:', token ? `${token.substring(0, 20)}...` : 'NO TOKEN');
+
   if (!token) {
+    console.log('No token provided');
     return res.status(401).json({ message: 'Access token required' });
   }
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as any;
+    console.log('Token decoded successfully:', { userId: decoded.userId, companyId: decoded.companyId });
+    
     const user = await storage.getUser(decoded.userId);
+    console.log('User found:', user ? { id: user.id, companyId: user.companyId } : 'NO USER');
     
     if (!user) {
+      console.log('User not found for token');
       return res.status(401).json({ message: 'Invalid token' });
     }
 
@@ -56,8 +64,10 @@ const authenticateToken = async (req: any, res: any, next: any) => {
       companyId: user.companyId,
       role: user.role
     };
+    console.log('Auth successful, user context set:', req.user);
     next();
   } catch (error) {
+    console.error('Token verification failed:', error);
     return res.status(403).json({ message: 'Invalid token' });
   }
 };
@@ -259,16 +269,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/crop-types', authenticateToken, async (req: any, res) => {
     try {
+      console.log('Creating crop type with data:', req.body);
+      console.log('User context:', req.user);
+      
       const cropTypeData = insertCropTypeSchema.parse({
         ...req.body,
         companyId: req.user.companyId
       });
       
+      console.log('Parsed crop type data:', cropTypeData);
+      
       const cropType = await storage.createCropType(cropTypeData);
+      console.log('Created crop type:', cropType);
+      
       res.status(201).json(cropType);
     } catch (error) {
       console.error('Create crop type error:', error);
-      res.status(400).json({ message: 'Invalid crop type data' });
+      res.status(400).json({ message: 'Invalid crop type data', error: error.message });
     }
   });
 

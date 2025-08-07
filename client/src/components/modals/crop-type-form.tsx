@@ -54,13 +54,20 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
       console.log("Sending crop type data:", data);
       
       const token = localStorage.getItem('auth_token');
+      console.log("Token found:", token ? `${token.substring(0, 20)}...` : "NO TOKEN");
+      
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
       };
       
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
+      } else {
+        console.error("No auth token found in localStorage");
+        throw new Error("Usuário não autenticado. Faça login novamente.");
       }
+      
+      console.log("Request headers:", headers);
       
       const response = await fetch("/api/crop-types", {
         method: "POST",
@@ -69,8 +76,11 @@ export function CropTypeForm({ open, onClose, cropType }: CropTypeFormProps) {
         credentials: "include",
       });
       
+      console.log("Response status:", response.status);
+      
       if (!response.ok) {
         const errorText = await response.text();
+        console.error("Error response:", errorText);
         throw new Error(`${response.status}: ${errorText}`);
       }
       
