@@ -698,6 +698,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Employee routes
+  app.get('/api/employees', authenticateToken, async (req: any, res) => {
+    try {
+      const employees = await storage.getEmployees(req.user.companyId);
+      res.json(employees);
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+      res.status(500).json({ error: 'Failed to fetch employees' });
+    }
+  });
+
+  app.post('/api/employees', authenticateToken, async (req: any, res) => {
+    try {
+      const employeeData = {
+        ...req.body,
+        companyId: req.user.companyId,
+      };
+      
+      const employee = await storage.createEmployee(employeeData);
+      res.status(201).json(employee);
+    } catch (error) {
+      console.error('Error creating employee:', error);
+      res.status(500).json({ error: 'Failed to create employee' });
+    }
+  });
+
+  app.put('/api/employees/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const employee = await storage.updateEmployee(id, req.body);
+      res.json(employee);
+    } catch (error) {
+      console.error('Error updating employee:', error);
+      res.status(500).json({ error: 'Failed to update employee' });
+    }
+  });
+
+  app.delete('/api/employees/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteEmployee(id);
+      res.sendStatus(204);
+    } catch (error) {
+      console.error('Error deleting employee:', error);
+      res.status(500).json({ error: 'Failed to delete employee' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

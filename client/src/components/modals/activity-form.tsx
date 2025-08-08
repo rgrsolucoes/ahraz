@@ -1,3 +1,4 @@
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,17 +11,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import type { AgricultureActivity, Property } from "@shared/schema";
+import type { AgricultureActivity, Property, FieldPlot, Harvest, Employee } from "@shared/schema";
 
 const activitySchema = z.object({
   propertyId: z.string().min(1, "Propriedade é obrigatória"),
-  type: z.enum(["plantio", "cultivo", "colheita"], {
+  fieldPlotId: z.string().optional(),
+  harvestId: z.string().optional(),
+  employeeId: z.string().optional(),
+  type: z.enum(["plantio", "cultivo", "colheita", "irrigacao", "aplicacao"], {
     required_error: "Tipo é obrigatório",
   }),
   crop: z.string().min(1, "Cultura é obrigatória"),
   date: z.string().min(1, "Data é obrigatória"),
+  hoursWorked: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
   quantity: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
   unit: z.string().optional(),
+  equipmentUsed: z.string().optional(),
+  inputsUsed: z.string().optional(),
+  cost: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
   notes: z.string().optional(),
 });
 
@@ -43,18 +51,46 @@ export default function ActivityFormModal({
     queryKey: ["/api/properties"],
   });
 
+  const { data: fieldPlots } = useQuery<FieldPlot[]>({
+    queryKey: ["/api/field-plots"],
+  });
+
+  const { data: harvests } = useQuery<Harvest[]>({
+    queryKey: ["/api/harvests"],
+  });
+
+  const { data: employees } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
   const form = useForm<ActivityFormValues>({
     resolver: zodResolver(activitySchema),
     defaultValues: {
       propertyId: activity?.propertyId || "",
-      type: activity?.type as "plantio" | "cultivo" | "colheita" || "plantio",
+      fieldPlotId: activity?.fieldPlotId || "",
+      harvestId: activity?.harvestId || "",
+      employeeId: activity?.employeeId || "",
+      type: activity?.type as "plantio" | "cultivo" | "colheita" | "irrigacao" | "aplicacao" || "plantio",
       crop: activity?.crop || "",
       date: activity?.date ? new Date(activity.date).toISOString().split('T')[0] : "",
+      hoursWorked: activity?.hoursWorked ? activity.hoursWorked.toString() : "",
       quantity: activity?.quantity ? activity.quantity.toString() : "",
       unit: activity?.unit || "",
+      equipmentUsed: activity?.equipmentUsed || "",
+      inputsUsed: activity?.inputsUsed || "",
+      cost: activity?.cost ? activity.cost.toString() : "",
       notes: activity?.notes || "",
     },
   });
+
+  // Watch activity type to show dynamic fields
+  const activityType = form.watch("type");
+  
+  // Filter field plots based on selected property
+  const selectedPropertyId = form.watch("propertyId");
+  const availableFieldPlots = fieldPlots?.filter(
+    plot => plot.propertyId === selectedPropertyId
+  ) || [];
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -206,7 +242,7 @@ export default function ActivityFormModal({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Tipo de Atividade</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione o tipo" />
@@ -216,12 +252,112 @@ export default function ActivityFormModal({
                       <SelectItem value="plantio">Plantio</SelectItem>
                       <SelectItem value="cultivo">Cultivo</SelectItem>
                       <SelectItem value="colheita">Colheita</SelectItem>
+                      <SelectItem value="irrigacao">Irrigação</SelectItem>
+                      <SelectItem value="aplicacao">Aplicação de Defensivos</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="fieldPlotId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Talhão</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione o talhão" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {availableFieldPlots.map((plot) => (
+                          <SelectItem key={plot.id} value={plot.id}>
+                            {plot.name} ({plot.area} ha)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="harvestId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Safra</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione a safra" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {harvests?.map((harvest) => (
+                          <SelectItem key={harvest.id} value={harvest.id}>
+                            {harvest.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="employeeId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Colaborador</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione o colaborador" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {employees?.filter(emp => emp.isActive).map((employee) => (
+                          <SelectItem key={employee.id} value={employee.id}>
+                            {employee.name} - {employee.role || "Operador"}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="hoursWorked"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Horas Trabalhadas</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.5"
+                        placeholder="8.0"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <FormField
               control={form.control}
@@ -251,13 +387,53 @@ export default function ActivityFormModal({
               )}
             />
 
+            {/* Dynamic fields based on activity type */}
+            {(activityType === "aplicacao" || activityType === "irrigacao") && (
+              <FormField
+                control={form.control}
+                name="equipmentUsed"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Equipamento Utilizado</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex: Pulverizador, Sistema de irrigação" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            {activityType === "aplicacao" && (
+              <FormField
+                control={form.control}
+                name="inputsUsed"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Produtos Aplicados</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Ex: Herbicida XYZ - 2L/ha, Inseticida ABC - 500ml/ha"
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="quantity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quantidade (opcional)</FormLabel>
+                    <FormLabel>
+                      {activityType === "colheita" ? "Quantidade Colhida" : 
+                       activityType === "plantio" ? "Área Plantada" : 
+                       "Quantidade (opcional)"}
+                    </FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" placeholder="0" {...field} />
                     </FormControl>
@@ -273,13 +449,40 @@ export default function ActivityFormModal({
                   <FormItem>
                     <FormLabel>Unidade</FormLabel>
                     <FormControl>
-                      <Input placeholder="kg, tons, sacas" {...field} />
+                      <Input 
+                        placeholder={
+                          activityType === "colheita" ? "kg, tons, sacas" :
+                          activityType === "plantio" ? "hectares, m²" :
+                          activityType === "irrigacao" ? "mm, litros" :
+                          "unidade"
+                        } 
+                        {...field} 
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="cost"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Custo da Atividade (R$)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="0.00"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

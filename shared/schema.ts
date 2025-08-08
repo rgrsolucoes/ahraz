@@ -95,6 +95,19 @@ export const fieldPlots = pgTable("field_plots", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Employees/collaborators table
+export const employees = pgTable("employees", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: uuid("company_id").references(() => companies.id).notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  role: varchar("role", { length: 100 }), // operador, supervisor, técnico
+  phone: varchar("phone", { length: 20 }),
+  email: varchar("email", { length: 255 }),
+  hourlyRate: decimal("hourly_rate", { precision: 8, scale: 2 }), // valor por hora
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Agriculture activities table (updated)
 export const agricultureActivities = pgTable("agriculture_activities", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -104,11 +117,16 @@ export const agricultureActivities = pgTable("agriculture_activities", {
   cropTypeId: uuid("crop_type_id").references(() => cropTypes.id),
   cropVarietyId: uuid("crop_variety_id").references(() => cropVarieties.id),
   harvestId: uuid("harvest_id").references(() => harvests.id),
-  type: varchar("type", { length: 50 }).notNull(), // plantio, cultivo, colheita
+  employeeId: uuid("employee_id").references(() => employees.id),
+  type: varchar("type", { length: 50 }).notNull(), // plantio, cultivo, colheita, irrigacao, aplicacao
   crop: varchar("crop", { length: 100 }).notNull(), // kept for backward compatibility
   date: timestamp("date").notNull(),
+  hoursWorked: decimal("hours_worked", { precision: 5, scale: 2 }), // horas trabalhadas
   quantity: decimal("quantity", { precision: 10, scale: 2 }),
-  unit: varchar("unit", { length: 20 }), // kg, tons, units
+  unit: varchar("unit", { length: 20 }), // kg, tons, units, litros
+  equipmentUsed: varchar("equipment_used", { length: 255 }),
+  inputsUsed: text("inputs_used"), // fertilizantes, defensivos, etc
+  cost: decimal("cost", { precision: 10, scale: 2 }),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -316,6 +334,7 @@ export const insertFieldPlotSchema = createInsertSchema(fieldPlots).omit({ id: t
     return val.toString();
   }),
 });
+export const insertEmployeeSchema = createInsertSchema(employees).omit({ id: true, createdAt: true });
 
 // Types
 export type Company = typeof companies.$inferSelect;
@@ -324,6 +343,8 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Property = typeof properties.$inferSelect;
 export type InsertProperty = z.infer<typeof insertPropertySchema>;
+export type Employee = typeof employees.$inferSelect;
+export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
 export type AgricultureActivity = typeof agricultureActivities.$inferSelect;
 export type InsertAgricultureActivity = z.infer<typeof insertAgricultureActivitySchema>;
 export type LivestockRecord = typeof livestockRecords.$inferSelect;

@@ -6,6 +6,7 @@ import {
   cropVarieties,
   harvests,
   fieldPlots,
+  employees,
   agricultureActivities,
   livestockRecords,
   manufacturingProducts,
@@ -23,6 +24,8 @@ import {
   type InsertUser,
   type Property,
   type InsertProperty,
+  type Employee,
+  type InsertEmployee,
   type CropType,
   type InsertCropType,
   type CropVariety,
@@ -92,6 +95,12 @@ export interface IStorage {
   getHarvests(companyId: string): Promise<Harvest[]>;
   updateHarvest(id: string, updates: InsertHarvest): Promise<Harvest>;
   deleteHarvest(id: string): Promise<void>;
+
+  // Employee operations
+  createEmployee(employee: InsertEmployee): Promise<Employee>;
+  getEmployees(companyId: string): Promise<Employee[]>;
+  updateEmployee(id: string, updates: InsertEmployee): Promise<Employee>;
+  deleteEmployee(id: string): Promise<void>;
 
   // Field plots operations
   createFieldPlot(fieldPlot: InsertFieldPlot): Promise<FieldPlot>;
@@ -298,6 +307,28 @@ export class DatabaseStorage implements IStorage {
 
   async deleteHarvest(id: string): Promise<void> {
     await db.delete(harvests).where(eq(harvests.id, id));
+  }
+
+  // Employee operations
+  async createEmployee(employeeData: InsertEmployee): Promise<Employee> {
+    const [employee] = await db.insert(employees).values(employeeData).returning();
+    return employee;
+  }
+
+  async getEmployees(companyId: string): Promise<Employee[]> {
+    return await db.select().from(employees).where(eq(employees.companyId, companyId)).orderBy(desc(employees.createdAt));
+  }
+
+  async updateEmployee(id: string, updates: InsertEmployee): Promise<Employee> {
+    const [employee] = await db.update(employees)
+      .set(updates)
+      .where(eq(employees.id, id))
+      .returning();
+    return employee;
+  }
+
+  async deleteEmployee(id: string): Promise<void> {
+    await db.delete(employees).where(eq(employees.id, id));
   }
 
   // Field plots operations
