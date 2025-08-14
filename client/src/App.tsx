@@ -9,6 +9,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Properties from "@/pages/properties";
 import Agriculture from "@/pages/agriculture";
+import Employees from "@/pages/employees";
 import Livestock from "@/pages/livestock";
 import Manufacturing from "@/pages/manufacturing";
 import Commercial from "@/pages/commercial";
@@ -33,6 +34,7 @@ function AuthenticatedApp() {
               <Route path="/" component={Dashboard} />
               <Route path="/properties" component={Properties} />
               <Route path="/agriculture" component={Agriculture} />
+              <Route path="/employees" component={Employees} />
               <Route path="/livestock" component={Livestock} />
               <Route path="/manufacturing" component={Manufacturing} />
               <Route path="/commercial" component={Commercial} />

@@ -1,47 +1,27 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 import type { Employee } from "@shared/schema";
 
-const employeeFormSchema = z.object({
+const employeeSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
   role: z.string().optional(),
   phone: z.string().optional(),
-  email: z.string().email().optional().or(z.literal("")),
-  hourlyRate: z.union([z.string(), z.number()]).optional().transform((val) => {
-    if (!val || val === "") return undefined;
-    return typeof val === "string" ? parseFloat(val) : val;
-  }),
+  email: z.string().email("Email inválido").optional().or(z.literal("")),
+  hourlyRate: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
   isActive: z.boolean().default(true),
 });
 
-type EmployeeFormValues = z.infer<typeof employeeFormSchema>;
+type EmployeeFormValues = z.infer<typeof employeeSchema>;
 
 interface EmployeeFormProps {
   isOpen: boolean;
@@ -49,72 +29,130 @@ interface EmployeeFormProps {
   employee?: Employee | null;
 }
 
-export function EmployeeForm({ isOpen, onOpenChange, employee }: EmployeeFormProps) {
-  const queryClient = useQueryClient();
+export function EmployeeForm({
+  isOpen,
+  onOpenChange,
+  employee,
+}: EmployeeFormProps) {
+  const { toast } = useToast();
 
   const form = useForm<EmployeeFormValues>({
-    resolver: zodResolver(employeeFormSchema),
+    resolver: zodResolver(employeeSchema),
     defaultValues: {
       name: "",
       role: "",
       phone: "",
       email: "",
-      hourlyRate: undefined,
+      hourlyRate: "",
       isActive: true,
     },
   });
 
+  useEffect(() => {
+    if (employee) {
+      form.reset({
+        name: employee.name || "",
+        role: employee.role || "",
+        phone: employee.phone || "",
+        email: employee.email || "",
+        hourlyRate: employee.hourlyRate ? employee.hourlyRate.toString() : "",
+        isActive: employee.isActive ?? true,
+      });
+    } else {
+      form.reset({
+        name: "",
+        role: "",
+        phone: "",
+        email: "",
+        hourlyRate: "",
+        isActive: true,
+      });
+    }
+  }, [employee, form]);
+
   const createMutation = useMutation({
-    mutationFn: async (data: EmployeeFormValues) => {
+    mutationFn: async (data: any) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
       const response = await fetch("/api/employees", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("auth_token")}`,
-        },
+        headers,
         body: JSON.stringify(data),
         credentials: "include",
       });
-
+      
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`${response.status}: ${errorText}`);
       }
-
+      
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
-      form.reset();
+      toast({
+        title: "Sucesso",
+        description: "Colaborador criado com sucesso",
+      });
       onOpenChange(false);
+      form.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Falha ao criar colaborador",
+        variant: "destructive",
+      });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: EmployeeFormValues) => {
-      if (!employee) throw new Error("Employee not found");
-
-      const response = await fetch(`/api/employees/${employee.id}`, {
+    mutationFn: async (data: any) => {
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/employees/${employee?.id}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("auth_token")}`,
-        },
+        headers,
         body: JSON.stringify(data),
         credentials: "include",
       });
-
+      
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`${response.status}: ${errorText}`);
       }
-
+      
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
-      form.reset();
+      toast({
+        title: "Sucesso",
+        description: "Colaborador atualizado com sucesso",
+      });
       onOpenChange(false);
+      form.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar colaborador",
+        variant: "destructive",
+      });
     },
   });
 
@@ -126,40 +164,14 @@ export function EmployeeForm({ isOpen, onOpenChange, employee }: EmployeeFormPro
     }
   };
 
-  // Reset form when employee changes
-  React.useEffect(() => {
-    if (employee) {
-      form.reset({
-        name: employee.name,
-        role: employee.role || "",
-        phone: employee.phone || "",
-        email: employee.email || "",
-        hourlyRate: employee.hourlyRate ? parseFloat(employee.hourlyRate) : undefined,
-        isActive: employee.isActive,
-      });
-    } else {
-      form.reset({
-        name: "",
-        role: "",
-        phone: "",
-        email: "",
-        hourlyRate: undefined,
-        isActive: true,
-      });
-    }
-  }, [employee, form]);
-
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
             {employee ? "Editar Colaborador" : "Novo Colaborador"}
           </DialogTitle>
         </DialogHeader>
-
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -167,7 +179,7 @@ export function EmployeeForm({ isOpen, onOpenChange, employee }: EmployeeFormPro
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nome *</FormLabel>
+                  <FormLabel>Nome</FormLabel>
                   <FormControl>
                     <Input placeholder="Nome do colaborador" {...field} />
                   </FormControl>
@@ -182,20 +194,9 @@ export function EmployeeForm({ isOpen, onOpenChange, employee }: EmployeeFormPro
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Função</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione a função" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="operador">Operador</SelectItem>
-                      <SelectItem value="supervisor">Supervisor</SelectItem>
-                      <SelectItem value="técnico">Técnico</SelectItem>
-                      <SelectItem value="gerente">Gerente</SelectItem>
-                      <SelectItem value="proprietário">Proprietário</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Input placeholder="Ex: Operador, Técnico, Supervisor" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -218,19 +219,12 @@ export function EmployeeForm({ isOpen, onOpenChange, employee }: EmployeeFormPro
 
               <FormField
                 control={form.control}
-                name="hourlyRate"
+                name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Valor/Hora</FormLabel>
+                    <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        {...field}
-                        value={field.value || ""}
-                        onChange={(e) => field.onChange(e.target.value)}
-                      />
+                      <Input placeholder="email@exemplo.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -240,33 +234,67 @@ export function EmployeeForm({ isOpen, onOpenChange, employee }: EmployeeFormPro
 
             <FormField
               control={form.control}
-              name="email"
+              name="hourlyRate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Valor por Hora (R$)</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="email@exemplo.com" {...field} />
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="15.00"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <div className="flex gap-2 pt-4">
+            <FormField
+              control={form.control}
+              name="isActive"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                  <div className="space-y-0.5">
+                    <FormLabel>Colaborador Ativo</FormLabel>
+                    <div className="text-sm text-muted-foreground">
+                      Colaborador disponível para trabalhar
+                    </div>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end space-x-2 pt-4">
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1"
                 onClick={() => onOpenChange(false)}
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-green-600 hover:bg-green-700"
-                disabled={isSubmitting}
+                disabled={createMutation.isPending || updateMutation.isPending}
+                style={{ 
+                  backgroundColor: '#228B22', 
+                  color: 'white',
+                  border: 'none'
+                }}
+                className="hover:opacity-90"
               >
-                {isSubmitting ? "Salvando..." : employee ? "Atualizar" : "Cadastrar"}
+                {createMutation.isPending || updateMutation.isPending
+                  ? "Salvando..."
+                  : employee
+                  ? "Atualizar"
+                  : "Criar"}
               </Button>
             </div>
           </form>
