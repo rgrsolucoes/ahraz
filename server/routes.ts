@@ -634,16 +634,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/supplies', authenticateToken, async (req: any, res) => {
     try {
-      const supplyData = insertSupplySchema.parse({
+      // Convert and format the data before parsing
+      const bodyWithConversions = {
         ...req.body,
+        stockQuantity: req.body.stockQuantity ? parseFloat(req.body.stockQuantity.toString()) : 0,
+        unitCost: req.body.unitCost ? parseFloat(req.body.unitCost.toString()) : undefined,
+        purchaseDate: req.body.purchaseDate ? new Date(req.body.purchaseDate) : undefined,
         companyId: req.user.companyId
-      });
+      };
+      
+      const supplyData = insertSupplySchema.parse(bodyWithConversions);
       
       const supply = await storage.createSupply(supplyData);
       res.status(201).json(supply);
     } catch (error) {
       console.error('Create supply error:', error);
-      res.status(400).json({ message: 'Invalid supply data' });
+      res.status(400).json({ message: 'Invalid supply data', error: error.message });
+    }
+  });
+
+  app.put('/api/supplies/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      // Convert and format the data before parsing
+      const bodyWithConversions = {
+        ...req.body,
+        stockQuantity: req.body.stockQuantity ? parseFloat(req.body.stockQuantity.toString()) : 0,
+        unitCost: req.body.unitCost ? parseFloat(req.body.unitCost.toString()) : undefined,
+        purchaseDate: req.body.purchaseDate ? new Date(req.body.purchaseDate) : undefined,
+        companyId: req.user.companyId
+      };
+      
+      const supplyData = insertSupplySchema.parse(bodyWithConversions);
+      
+      const supply = await storage.updateSupply(id, supplyData);
+      res.json(supply);
+    } catch (error) {
+      console.error('Update supply error:', error);
+      res.status(400).json({ message: 'Invalid supply data', error: error.message });
+    }
+  });
+
+  app.delete('/api/supplies/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteSupply(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Delete supply error:', error);
+      res.status(500).json({ message: 'Failed to delete supply' });
     }
   });
 
