@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import type { AgricultureActivity, Property, FieldPlot, Harvest, Employee } from "@shared/schema";
+import type { AgricultureActivity, Property, FieldPlot, Harvest, Employee, CropType } from "@shared/schema";
 
 const activitySchema = z.object({
   propertyId: z.string().min(1, "Propriedade é obrigatória"),
@@ -21,7 +21,7 @@ const activitySchema = z.object({
   type: z.enum(["plantio", "cultivo", "colheita", "irrigacao", "aplicacao"], {
     required_error: "Tipo é obrigatório",
   }),
-  crop: z.string().min(1, "Cultura é obrigatória"),
+  cropTypeId: z.string().min(1, "Tipo de cultura é obrigatório"),
   date: z.string().min(1, "Data é obrigatória"),
   hoursWorked: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
   quantity: z.string().optional().transform((val) => val && val !== "" ? parseFloat(val) : undefined),
@@ -63,6 +63,10 @@ export default function ActivityFormModal({
     queryKey: ["/api/employees"],
   });
 
+  const { data: cropTypes } = useQuery<CropType[]>({
+    queryKey: ["/api/crop-types"],
+  });
+
   const form = useForm<ActivityFormValues>({
     resolver: zodResolver(activitySchema),
     defaultValues: {
@@ -71,7 +75,7 @@ export default function ActivityFormModal({
       harvestId: activity?.harvestId || "",
       employeeId: activity?.employeeId || "",
       type: activity?.type as "plantio" | "cultivo" | "colheita" | "irrigacao" | "aplicacao" || "plantio",
-      crop: activity?.crop || "",
+      cropTypeId: activity?.cropTypeId || "",
       date: activity?.date ? new Date(activity.date).toISOString().split('T')[0] : "",
       hoursWorked: activity?.hoursWorked ? activity.hoursWorked.toString() : "",
       quantity: activity?.quantity ? activity.quantity.toString() : "",
@@ -103,9 +107,11 @@ export default function ActivityFormModal({
         headers['Authorization'] = `Bearer ${token}`;
       }
       
+      const selectedCropType = cropTypes?.find(ct => ct.id === data.cropTypeId);
       const formattedData = {
         ...data,
         date: new Date(data.date).toISOString(),
+        crop: selectedCropType?.name || "", // Set crop name for backward compatibility
       };
       
       const response = await fetch("/api/agriculture", {
@@ -151,9 +157,11 @@ export default function ActivityFormModal({
         headers['Authorization'] = `Bearer ${token}`;
       }
       
+      const selectedCropType = cropTypes?.find(ct => ct.id === data.cropTypeId);
       const formattedData = {
         ...data,
         date: new Date(data.date).toISOString(),
+        crop: selectedCropType?.name || "", // Set crop name for backward compatibility
       };
       
       const response = await fetch(`/api/agriculture/${activity?.id}`, {
@@ -270,13 +278,24 @@ export default function ActivityFormModal({
 
                 <FormField
                   control={form.control}
-                  name="crop"
+                  name="cropTypeId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Cultura *</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Ex: Milho, Soja, Feijão" {...field} />
-                      </FormControl>
+                      <FormLabel>Tipo de Cultura *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione o tipo de cultura" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {cropTypes?.map((cropType) => (
+                            <SelectItem key={cropType.id} value={cropType.id}>
+                              {cropType.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
